@@ -187,37 +187,64 @@ for(let i=0;i<22;i++){
  palm(35+Math.random()*35,-85+i*8);
 }
 
-// Personaje
+// PERSONAJE 3D - MUNDO REAL JR
 const player = new THREE.Group();
 
-const body = new THREE.Mesh(
- new THREE.CylinderGeometry(.55,.7,1.8,12),
- new THREE.MeshStandardMaterial({color:0x2456a1})
-);
-body.position.y=1.5;
-body.castShadow=true;
-player.add(body);
+const piel = new THREE.MeshStandardMaterial({color:0xb97950});
+const camisa = new THREE.MeshStandardMaterial({color:0x2456a1});
+const pantalon = new THREE.MeshStandardMaterial({color:0x303744});
+const zapatos = new THREE.MeshStandardMaterial({color:0x171717});
+const cabello = new THREE.MeshStandardMaterial({color:0x21180f});
 
-const head = new THREE.Mesh(
- new THREE.SphereGeometry(.48,16,16),
- new THREE.MeshStandardMaterial({color:0xc58b61})
-);
-head.position.y=2.75;
-head.castShadow=true;
-player.add(head);
+function parte(geo, material, x,y,z,padre=player){
+ const mesh = new THREE.Mesh(geo,material);
+ mesh.position.set(x,y,z);
+ mesh.castShadow=true;
+ mesh.receiveShadow=true;
+ padre.add(mesh);
+ return mesh;
+}
 
+// Torso
+parte(new THREE.BoxGeometry(1.05,1.35,.55),camisa,0,1.75,0);
+
+// Cuello
+parte(new THREE.CylinderGeometry(.17,.18,.25,12),piel,0,2.55,0);
+
+// Cabeza
+parte(new THREE.SphereGeometry(.43,24,24),piel,0,2.95,0);
+
+// Cabello
+const pelo=parte(new THREE.SphereGeometry(.435,20,16),cabello,0,3.12,-.04);
+pelo.scale.set(1,0.65,1);
+
+// Brazos articulados
+const arms=[];
+for(let i=0;i<2;i++){
+ const pivot=new THREE.Group();
+ pivot.position.set(i===0?-.65:.65,2.25,0);
+ player.add(pivot);
+
+ parte(new THREE.CapsuleGeometry(.17,.55,4,8),camisa,0,-.38,0,pivot);
+ parte(new THREE.CapsuleGeometry(.13,.48,4,8),piel,0,-.91,0,pivot);
+ arms.push(pivot);
+}
+
+// Piernas articuladas
 const legs=[];
 for(let i=0;i<2;i++){
- const leg=new THREE.Mesh(
-  new THREE.BoxGeometry(.35,1,.4),
-  new THREE.MeshStandardMaterial({color:0x252525})
- );
- leg.position.set(i===0?-.3:.3,.5,0);
- player.add(leg);
- legs.push(leg);
+ const pivot=new THREE.Group();
+ pivot.position.set(i===0?-.28:.28,1.05,0);
+ player.add(pivot);
+
+ parte(new THREE.CapsuleGeometry(.22,.55,4,8),pantalon,0,-.32,0,pivot);
+ parte(new THREE.BoxGeometry(.38,.18,.65),zapatos,0,-.88,.12,pivot);
+ legs.push(pivot);
 }
+
 scene.add(player);
 player.position.set(0,0,10);
+
 
 // Controles
 const keys={up:false,down:false,left:false,right:false};
@@ -270,10 +297,17 @@ function animate(){
   player.rotation.y=Math.atan2(direction.x,direction.z);
  }
 
- legs.forEach((leg,i)=>{
-  leg.rotation.x=walking?
-   Math.sin(performance.now()*.012+i*Math.PI)*.5:0;
- });
+ const movimiento = Math.sin(performance.now()*.009)*.65;
+
+legs.forEach((leg,i)=>{
+  leg.rotation.x = walking ?
+    (i===0 ? movimiento : -movimiento) : 0;
+});
+
+arms.forEach((arm,i)=>{
+  arm.rotation.x = walking ?
+    (i===0 ? -movimiento : movimiento) : 0;
+});
 
  const target=new THREE.Vector3(
   player.position.x,
