@@ -44,6 +44,10 @@ pointer-events:none;text-shadow:1px 1px 3px black}
     <button data-dir="down">▼</button>
     <button data-dir="right">▶</button>
   </div>
+  <div style="display:flex;flex-direction:column;gap:12px;pointer-events:auto">
+  <button id="runButton" style="width:85px;font-size:14px">CORRER</button>
+  <button id="jumpButton" style="width:85px;font-size:14px">SALTAR</button>
+</div>
 </div>
 <div id="help">Usa los controles para caminar</div>
 
@@ -249,6 +253,31 @@ player.position.set(0,0,10);
 // Controles
 const keys={up:false,down:false,left:false,right:false};
 
+let corriendo = false;
+let saltando = false;
+let velocidadSalto = 0;
+let alturaSalto = 0;
+
+const runButton = document.getElementById('runButton');
+
+runButton.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  corriendo = true;
+});
+
+['pointerup','pointercancel','lostpointercapture'].forEach(evento => {
+  runButton.addEventListener(evento, () => {
+    corriendo = false;
+  });
+});
+
+document.getElementById('jumpButton').addEventListener('pointerdown', e => {
+  e.preventDefault();
+  if (!saltando) {
+    saltando = true;
+    velocidadSalto = 7;
+  }
+});
 document.querySelectorAll('[data-dir]').forEach(button=>{
  const dir=button.dataset.dir;
  button.addEventListener('pointerdown',e=>{
@@ -293,7 +322,10 @@ function animate(){
 
  if(walking){
   direction.normalize();
-  player.position.addScaledVector(direction,8*delta);
+  player.position.addScaledVector(
+  direction,
+  (corriendo ? 15 : 8) * delta
+);
   player.rotation.y=Math.atan2(direction.x,direction.z);
  }
 
