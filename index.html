@@ -323,12 +323,25 @@ function animate(){
  if(walking){
   direction.normalize();
   player.position.addScaledVector(
-  direction,
-  (corriendo ? 15 : 8) * delta
-);
+    direction,
+    (corriendo ? 15 : 8) * delta
+  );
   player.rotation.y=Math.atan2(direction.x,direction.z);
- }
+}
 
+// SISTEMA DE SALTO
+if (saltando) {
+  alturaSalto += velocidadSalto * delta;
+  velocidadSalto -= 18 * delta;
+
+  if (alturaSalto <= 0) {
+    alturaSalto = 0;
+    velocidadSalto = 0;
+    saltando = false;
+  }
+}
+
+player.position.y = alturaSalto;
  const movimiento = Math.sin(performance.now()*.009)*.65;
 
 legs.forEach((leg,i)=>{
