@@ -361,7 +361,7 @@ arms.forEach((arm,i)=>{
 
  // CÁMARA QUE SIGUE AL PERSONAJE
 cameraOffset
-  .set(0, 5, 9)
+  .set(0, 5, -9)
   .applyAxisAngle(ejeVertical, player.rotation.y);
 
 cameraTarget.copy(player.position).add(cameraOffset);
