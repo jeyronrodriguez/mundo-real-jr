@@ -306,6 +306,9 @@ addEventListener('keyup',e=>{
 
 // Cámara y movimiento
 const clock=new THREE.Clock();
+const cameraOffset = new THREE.Vector3(0, 5, 9);
+const cameraTarget = new THREE.Vector3();
+const ejeVertical = new THREE.Vector3(0, 1, 0);
 let walking=false;
 
 function animate(){
@@ -356,13 +359,20 @@ arms.forEach((arm,i)=>{
     (i===0 ? -movimiento : movimiento) : 0;
 });
 
- const target=new THREE.Vector3(
+ // CÁMARA QUE SIGUE AL PERSONAJE
+cameraOffset
+  .set(0, 5, 9)
+  .applyAxisAngle(ejeVertical, player.rotation.y);
+
+cameraTarget.copy(player.position).add(cameraOffset);
+
+camera.position.lerp(cameraTarget, 0.08);
+
+camera.lookAt(
   player.position.x,
-  5,
-  player.position.z+9
- );
- camera.position.lerp(target,.08);
- camera.lookAt(player.position.x,1.5,player.position.z);
+  player.position.y + 1.5,
+  player.position.z
+);
 
  renderer.render(scene,camera);
 }
