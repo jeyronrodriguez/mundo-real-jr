@@ -334,7 +334,17 @@ if (walking) {
     Math.min(1, aceleracion * delta)
   );
 
-  player.rotation.y = Math.atan2(direction.x, direction.z);
+  // GIRO SUAVE DEL PERSONAJE
+const anguloObjetivo = Math.atan2(direction.x, direction.z);
+
+let diferencia = anguloObjetivo - player.rotation.y;
+
+diferencia = Math.atan2(
+  Math.sin(diferencia),
+  Math.cos(diferencia)
+);
+
+player.rotation.y += diferencia * Math.min(1, 12 * delta);
 
 } else {
   velocidadActual.lerp(
