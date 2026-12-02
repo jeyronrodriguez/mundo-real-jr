@@ -604,6 +604,101 @@ for (let i = 0; i < 45; i++) {
 }
 
 
+ // ==================================
+ // MONTAÑAS DEL PAISAJE DOMINICANO
+ // ==================================
+
+const montanasDominicanas = [];
+
+const coloresMontanas = [
+  0x526f4b,
+  0x668052,
+  0x71865b,
+  0x496b48
+];
+
+const geometriaMontana = new THREE.SphereGeometry(1, 24, 16);
+
+for (let i = 0; i < 10; i++) {
+
+  const montana = new THREE.Mesh(
+    geometriaMontana,
+    new THREE.MeshStandardMaterial({
+      color: coloresMontanas[i % coloresMontanas.length],
+      roughness: 1
+    })
+  );
+
+  const lado = i % 2 === 0 ? -1 : 1;
+
+  montana.position.set(
+    lado * (35 + Math.random() * 45),
+    -13 + Math.random() * 5,
+    -95 + Math.random() * 190
+  );
+
+  montana.scale.set(
+    20 + Math.random() * 18,
+    22 + Math.random() * 15,
+    15 + Math.random() * 12
+  );
+
+  scene.add(montana);
+  montanasDominicanas.push(montana);
+}
+
+
+ // ==================================
+ // NUBES DEL CIELO DOMINICANO
+ // ==================================
+
+const nubesDominicanas = [];
+
+const geometriaNube = new THREE.SphereGeometry(1, 12, 10);
+
+const materialNube = new THREE.MeshStandardMaterial({
+  color: 0xffffff,
+  roughness: 1
+});
+
+for (let i = 0; i < 6; i++) {
+
+  const nube = new THREE.Group();
+
+  for (let j = 0; j < 4; j++) {
+
+    const parte = new THREE.Mesh(
+      geometriaNube,
+      materialNube
+    );
+
+    parte.position.set(
+      (j - 1.5) * 2,
+      Math.random() * 0.7,
+      Math.random() * 0.8
+    );
+
+    parte.scale.set(
+      1.7,
+      0.8,
+      1
+    );
+
+    nube.add(parte);
+  }
+
+  nube.position.set(
+    -65 + i * 25,
+    30 + Math.random() * 8,
+    -65 + Math.random() * 130
+  );
+
+  scene.add(nube);
+
+  nubesDominicanas.push(nube);
+}
+
+
 // PERSONAJE 3D - MUNDO REAL JR
 const player = new THREE.Group();
 
