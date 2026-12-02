@@ -603,27 +603,29 @@ for (let i = 0; i < 45; i++) {
 }
 
 
+ 
  // ==================================
- // MONTAÑAS DEL PAISAJE DOMINICANO
+ // MONTAÑAS DOMINICANAS MEJORADAS
  // ==================================
 
 const montanasDominicanas = [];
 
 const coloresMontanas = [
-  0x526f4b,
-  0x668052,
-  0x71865b,
-  0x496b48
+  0x496b43,
+  0x587b4a,
+  0x718b58,
+  0x3f6340
 ];
 
-const geometriaMontana = new THREE.SphereGeometry(1, 24, 16);
+const geometriaMontana =
+  new THREE.ConeGeometry(1, 1, 7);
 
-for (let i = 0; i < 10; i++) {
+for (let i = 0; i < 18; i++) {
 
   const montana = new THREE.Mesh(
     geometriaMontana,
     new THREE.MeshStandardMaterial({
-      color: coloresMontanas[i % coloresMontanas.length],
+      color: coloresMontanas[i % 4],
       roughness: 1
     })
   );
@@ -631,15 +633,15 @@ for (let i = 0; i < 10; i++) {
   const lado = i % 2 === 0 ? -1 : 1;
 
   montana.position.set(
-    lado * (35 + Math.random() * 45),
-    -13 + Math.random() * 5,
-    -95 + Math.random() * 190
+    lado * (25 + Math.random() * 65),
+    5 + Math.random() * 5,
+    -105 + Math.random() * 210
   );
 
   montana.scale.set(
-    20 + Math.random() * 18,
-    22 + Math.random() * 15,
-    15 + Math.random() * 12
+    18 + Math.random() * 15,
+    25 + Math.random() * 18,
+    16 + Math.random() * 12
   );
 
   scene.add(montana);
@@ -647,24 +649,27 @@ for (let i = 0; i < 10; i++) {
 }
 
 
+
+ 
  // ==================================
- // NUBES DEL CIELO DOMINICANO
+ // NUBES BLANCAS DOMINICANAS
  // ==================================
 
 const nubesDominicanas = [];
 
-const geometriaNube = new THREE.SphereGeometry(1, 12, 10);
+const geometriaNube =
+  new THREE.SphereGeometry(1, 12, 10);
 
-const materialNube = new THREE.MeshStandardMaterial({
-  color: 0xffffff,
-  roughness: 1
-});
+const materialNube =
+  new THREE.MeshBasicMaterial({
+    color: 0xffffff
+  });
 
-for (let i = 0; i < 6; i++) {
+for (let i = 0; i < 9; i++) {
 
   const nube = new THREE.Group();
 
-  for (let j = 0; j < 4; j++) {
+  for (let j = 0; j < 5; j++) {
 
     const parte = new THREE.Mesh(
       geometriaNube,
@@ -672,30 +677,30 @@ for (let i = 0; i < 6; i++) {
     );
 
     parte.position.set(
-      (j - 1.5) * 2,
-      Math.random() * 0.7,
-      Math.random() * 0.8
+      (j - 2) * 1.7,
+      Math.random() * 0.6,
+      Math.random() * 0.5
     );
 
     parte.scale.set(
-      1.7,
+      1.8,
       0.8,
-      1
+      1.1
     );
 
     nube.add(parte);
   }
 
   nube.position.set(
-    -65 + i * 25,
-    30 + Math.random() * 8,
-    -65 + Math.random() * 130
+    -65 + i * 16,
+    13 + Math.random() * 4,
+    -55 - Math.random() * 35
   );
 
   scene.add(nube);
-
   nubesDominicanas.push(nube);
 }
+
 
 
  // ==================================
@@ -935,11 +940,12 @@ floresViento.forEach(dato => {
     Math.sin(tiempoViento * 0.8 + dato.fase) * 0.045;
 
 });
- // MOVIMIENTO DE LAS NUBES
+ 
+ // MOVIMIENTO NATURAL DE LAS NUBES
 
 nubesDominicanas.forEach(nube => {
 
-  nube.position.x += delta * 0.7;
+  nube.position.x += delta * 0.45;
 
   if (nube.position.x > 100) {
     nube.position.x = -100;
@@ -947,14 +953,6 @@ nubesDominicanas.forEach(nube => {
 
 });
 
-
- const direction=new THREE.Vector3(
-  (keys.right?1:0)-(keys.left?1:0),
-  0,
-  (keys.down?1:0)-(keys.up?1:0)
- );
-
- walking=direction.length()>0;
 
  // MOVIMIENTO SUAVE DEL PERSONAJE
  if (walking) {
