@@ -356,37 +356,51 @@ for (let i = 0; i < 8; i++) {
   );
 }
 
+ 
  // ==================================
- // HIERBA TROPICAL DOMINICANA
+ // VEGETACIÓN TROPICAL MEJORADA
  // ==================================
 
 const vegetacionViento = [];
+const floresViento = [];
 
-const materialHierba = new THREE.MeshStandardMaterial({
-  color: 0x39833b,
-  side: THREE.DoubleSide
-});
+const coloresHierba = [
+  0x347b32,
+  0x438d36,
+  0x619b42,
+  0x286b2d,
+  0x78a943
+];
 
-const geometriaHierba = new THREE.PlaneGeometry(0.22, 0.85);
+const geometriaHojaHierba =
+  new THREE.ConeGeometry(0.085, 0.9, 5);
 
 function crearHierba(x, z) {
 
   const grupo = new THREE.Group();
 
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 7; i++) {
+
+    const material = new THREE.MeshStandardMaterial({
+      color: coloresHierba[
+        Math.floor(Math.random() * coloresHierba.length)
+      ]
+    });
 
     const hoja = new THREE.Mesh(
-      geometriaHierba,
-      materialHierba
+      geometriaHojaHierba,
+      material
     );
 
     hoja.position.set(
-      (Math.random() - 0.5) * 0.35,
-      0.4,
-      (Math.random() - 0.5) * 0.35
+      (Math.random() - 0.5) * 0.55,
+      0.43,
+      (Math.random() - 0.5) * 0.55
     );
 
-    hoja.rotation.y = Math.random() * Math.PI;
+    hoja.rotation.z = (Math.random() - 0.5) * 0.5;
+    hoja.rotation.x = (Math.random() - 0.5) * 0.5;
+
     grupo.add(hoja);
   }
 
@@ -399,7 +413,7 @@ function crearHierba(x, z) {
   });
 }
 
-for (let i = 0; i < 20; i++) {
+for (let i = 0; i < 35; i++) {
 
   crearHierba(
     -14 - Math.random() * 12,
@@ -412,11 +426,9 @@ for (let i = 0; i < 20; i++) {
   );
 }
 
- // ==================================
- // FLORES TROPICALES
- // ==================================
-
-const floresViento = [];
+// ==================================
+// FLORES SILVESTRES MÁS NATURALES
+// ==================================
 
 const coloresFlores = [
   0xffd12e,
@@ -426,34 +438,23 @@ const coloresFlores = [
   0xff8833
 ];
 
-const geometriaPetalo = new THREE.SphereGeometry(
-  0.13, 8, 8
-);
-
-const geometriaCentro = new THREE.SphereGeometry(
-  0.11, 8, 8
-);
-
-const geometriaTallo = new THREE.CylinderGeometry(
-  0.025, 0.035, 0.65, 6
-);
+const geometriaPetalo =
+  new THREE.SphereGeometry(0.16, 10, 8);
 
 function crearFlor(x, z) {
 
   const flor = new THREE.Group();
 
   const tallo = new THREE.Mesh(
-    geometriaTallo,
-    new THREE.MeshStandardMaterial({
-      color: 0x347b32
-    })
+    new THREE.CylinderGeometry(0.025, 0.035, 0.7, 6),
+    new THREE.MeshStandardMaterial({ color: 0x347b32 })
   );
 
-  tallo.position.y = 0.32;
+  tallo.position.y = 0.35;
   flor.add(tallo);
 
   const cabeza = new THREE.Group();
-  cabeza.position.y = 0.65;
+  cabeza.position.y = 0.7;
 
   const color = coloresFlores[
     Math.floor(Math.random() * coloresFlores.length)
@@ -473,19 +474,18 @@ function crearFlor(x, z) {
     const angulo = i * Math.PI * 2 / 5;
 
     petalo.position.set(
-      Math.cos(angulo) * 0.18,
+      Math.cos(angulo) * 0.19,
       0,
-      Math.sin(angulo) * 0.18
+      Math.sin(angulo) * 0.19
     );
 
+    petalo.scale.set(1, 0.65, 1.35);
     cabeza.add(petalo);
   }
 
   const centro = new THREE.Mesh(
-    geometriaCentro,
-    new THREE.MeshStandardMaterial({
-      color: 0xffd52a
-    })
+    new THREE.SphereGeometry(0.105, 10, 8),
+    new THREE.MeshStandardMaterial({ color: 0xffd52a })
   );
 
   cabeza.add(centro);
@@ -500,7 +500,7 @@ function crearFlor(x, z) {
   });
 }
 
-for (let i = 0; i < 8; i++) {
+for (let i = 0; i < 12; i++) {
 
   crearFlor(
     -15 - Math.random() * 10,
@@ -512,7 +512,6 @@ for (let i = 0; i < 8; i++) {
     -75 + Math.random() * 150
   );
 }
-
 
  // ==================================
  // PIEDRAS NATURALES DEL TERRENO
