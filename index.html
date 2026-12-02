@@ -34,7 +34,9 @@ pointer-events:none;text-shadow:1px 1px 3px black}
 </style>
 </head>
 <body>
+
 <div id="hud">MUNDO REAL JR<br><small>República Dominicana</small></div>
+
 <div id="controls">
   <div class="pad">
     <button class="empty"></button>
@@ -45,10 +47,11 @@ pointer-events:none;text-shadow:1px 1px 3px black}
     <button data-dir="right">▶</button>
   </div>
   <div style="display:flex;flex-direction:column;gap:12px;pointer-events:auto">
-  <button id="runButton" style="width:85px;font-size:14px">CORRER</button>
-  <button id="jumpButton" style="width:85px;font-size:14px">SALTAR</button>
+    <button id="runButton" style="width:85px;font-size:14px">CORRER</button>
+    <button id="jumpButton" style="width:85px;font-size:14px">SALTAR</button>
+  </div>
 </div>
-</div>
+
 <div id="help">Usa los controles para caminar</div>
 
 <script type="importmap">
@@ -182,20 +185,25 @@ function palm(x,z){
    Math.sin(i*Math.PI/4)*2.2
   );
   leaf.rotation.z=Math.cos(i*Math.PI/4)*1.2;
-leaf.rotation.x=Math.sin(i*Math.PI/4)*1.2;
-leaf.castShadow=true;
-group.add(leaf);
+  leaf.rotation.x=Math.sin(i*Math.PI/4)*1.2;
+  leaf.castShadow=true;
+  group.add(leaf);
 
-// Guardar hoja para animarla con el viento
-hojasViento.push({
-  hoja: leaf,
-  baseX: leaf.rotation.x,
-  baseZ: leaf.rotation.z,
-  fase: Math.random() * Math.PI * 2
-});
+  // Guardar hoja para animarla con el viento
+  hojasViento.push({
+    hoja: leaf,
+    baseX: leaf.rotation.x,
+    baseZ: leaf.rotation.z,
+    fase: Math.random() * Math.PI * 2
+  });
+ }
+
+ // Colocar la palmera fuera del ciclo de hojas
  group.position.set(x,0,z);
  scene.add(group);
 }
+
+// Crear las 22 palmeras
 for(let i=0;i<22;i++){
  palm(-35-Math.random()*35,-85+i*8);
  palm(35+Math.random()*35,-85+i*8);
@@ -295,6 +303,7 @@ document.getElementById('jumpButton').addEventListener('pointerdown', e => {
     velocidadSalto = 7;
   }
 });
+
 document.querySelectorAll('[data-dir]').forEach(button=>{
  const dir=button.dataset.dir;
  button.addEventListener('pointerdown',e=>{
@@ -323,28 +332,33 @@ addEventListener('keyup',e=>{
 
 // Cámara y movimiento
 const clock=new THREE.Clock();
+
 // CONTROL DE ACELERACIÓN Y FRENADO
 const velocidadActual = new THREE.Vector3();
 const aceleracion = 35;
 const frenado = 45;
+
 const cameraOffset = new THREE.Vector3(0, 5, 9);
 const cameraTarget = new THREE.Vector3();
-const ejeVertical = new THREE.Vector3(0, 1, 0);
+const ejeVertical = new THREE.Vector3();
+ejeVertical.set(0,1,0);
+
 let walking=false;
 
 function animate(){
  requestAnimationFrame(animate);
  const delta=Math.min(clock.getDelta(),0.05);
-// VIENTO NATURAL EN LAS PALMERAS
-const tiempoViento = performance.now() * 0.001;
 
-hojasViento.forEach(dato => {
+ // VIENTO NATURAL EN LAS PALMERAS
+ const tiempoViento = performance.now() * 0.001;
+
+ hojasViento.forEach(dato => {
   dato.hoja.rotation.z =
     dato.baseZ + Math.sin(tiempoViento + dato.fase) * 0.09;
 
   dato.hoja.rotation.x =
     dato.baseX + Math.cos(tiempoViento + dato.fase) * 0.06;
-});
+ });
 
  const direction=new THREE.Vector3(
   (keys.right?1:0)-(keys.left?1:0),
@@ -355,7 +369,7 @@ hojasViento.forEach(dato => {
  walking=direction.length()>0;
 
  // MOVIMIENTO SUAVE DEL PERSONAJE
-if (walking) {
+ if (walking) {
   direction.normalize();
 
   const velocidadObjetivo = corriendo ? 15 : 8;
@@ -366,29 +380,29 @@ if (walking) {
   );
 
   // GIRO SUAVE DEL PERSONAJE
-const anguloObjetivo = Math.atan2(direction.x, direction.z);
+  const anguloObjetivo = Math.atan2(direction.x, direction.z);
 
-let diferencia = anguloObjetivo - player.rotation.y;
+  let diferencia = anguloObjetivo - player.rotation.y;
 
-diferencia = Math.atan2(
-  Math.sin(diferencia),
-  Math.cos(diferencia)
-);
+  diferencia = Math.atan2(
+    Math.sin(diferencia),
+    Math.cos(diferencia)
+  );
 
-player.rotation.y += diferencia * Math.min(1, 12 * delta);
+  player.rotation.y += diferencia * Math.min(1, 12 * delta);
 
-} else {
+ } else {
   velocidadActual.lerp(
     new THREE.Vector3(0, 0, 0),
     Math.min(1, frenado * delta)
   );
-}
+ }
 
-player.position.x += velocidadActual.x * delta;
-player.position.z += velocidadActual.z * delta;
+ player.position.x += velocidadActual.x * delta;
+ player.position.z += velocidadActual.z * delta;
 
-// SISTEMA DE SALTO
-if (saltando) {
+ // SISTEMA DE SALTO
+ if (saltando) {
   alturaSalto += velocidadSalto * delta;
   velocidadSalto -= 18 * delta;
 
@@ -397,50 +411,53 @@ if (saltando) {
     velocidadSalto = 0;
     saltando = false;
   }
-}
+ }
 
-// MOVIMIENTO NATURAL DEL CUERPO AL CAMINAR
-const reboteCuerpo = walking
+ // MOVIMIENTO NATURAL DEL CUERPO AL CAMINAR
+ const reboteCuerpo = walking
   ? Math.abs(Math.sin(performance.now() *
       (corriendo ? 0.018 : 0.009))) *
       (corriendo ? 0.07 : 0.035)
   : 0;
 
-player.position.y = alturaSalto + reboteCuerpo;
-// RESPIRACIÓN NATURAL DEL PERSONAJE
-const respiracion = Math.sin(performance.now() * 0.0025);
+ player.position.y = alturaSalto + reboteCuerpo;
 
-if (!walking && !saltando) {
+ // RESPIRACIÓN NATURAL DEL PERSONAJE
+ const respiracion = Math.sin(performance.now() * 0.0025);
+
+ if (!walking && !saltando) {
   torso.scale.y = 1 + respiracion * 0.012;
   torso.position.y = 1.75 + respiracion * 0.015;
-} else {
+ } else {
   torso.scale.y = 1;
   torso.position.y = 1.75;
-}
+ }
+
  const movimiento = walking
   ? Math.sin(performance.now() * (corriendo ? 0.018 : 0.009)) * (corriendo ? 0.9 : 0.5)
   : 0;
-  
-// MOVIMIENTO NATURAL DE LA CABEZA
-const tiempoCabeza = performance.now() * 0.003;
 
-if (walking) {
+ // MOVIMIENTO NATURAL DE LA CABEZA
+ const tiempoCabeza = performance.now() * 0.003;
+
+ if (walking) {
   cabeza.rotation.z =
     Math.sin(tiempoCabeza) * (corriendo ? 0.035 : 0.02);
-} else {
+ } else {
   cabeza.rotation.z = Math.sin(tiempoCabeza * 0.5) * 0.008;
-}
-// POSTURA NATURAL DEL CUERPO
-if (walking && corriendo) {
-  torso.rotation.x = 0.12;
-} else if (walking) {
-  torso.rotation.x = 0.04;
-} else {
-  torso.rotation.x = 0;
-}
+ }
 
-// ANIMACIÓN DE LOS BRAZOS
-arms.forEach((arm, i) => {
+ // POSTURA NATURAL DEL CUERPO
+ if (walking && corriendo) {
+  torso.rotation.x = 0.12;
+ } else if (walking) {
+  torso.rotation.x = 0.04;
+ } else {
+  torso.rotation.x = 0;
+ }
+
+ // ANIMACIÓN DE LOS BRAZOS
+ arms.forEach((arm, i) => {
   if (saltando) {
     arm.rotation.x = -1.2;
   } else {
@@ -448,10 +465,10 @@ arms.forEach((arm, i) => {
       ? (i === 0 ? -movimiento : movimiento)
       : 0;
   }
-});
+ });
 
-// PISADA NATURAL DEL PERSONAJE
-legs.forEach((leg, i) => {
+ // PISADA NATURAL DEL PERSONAJE
+ legs.forEach((leg, i) => {
 
   if (saltando) {
     leg.rotation.x = 0.35;
@@ -474,25 +491,26 @@ legs.forEach((leg, i) => {
     leg.rotation.x = 0;
     leg.position.y = 1.05;
   }
-});
+ });
 
  // CÁMARA QUE SIGUE AL PERSONAJE
-cameraOffset
+ cameraOffset
   .set(0, 5, -9)
   .applyAxisAngle(ejeVertical, player.rotation.y);
 
-cameraTarget.copy(player.position).add(cameraOffset);
+ cameraTarget.copy(player.position).add(cameraOffset);
 
-camera.position.lerp(cameraTarget, 0.08);
+ camera.position.lerp(cameraTarget, 0.08);
 
-camera.lookAt(
+ camera.lookAt(
   player.position.x,
   player.position.y + 1.5,
   player.position.z
-);
+ );
 
  renderer.render(scene,camera);
 }
+
 animate();
 
 addEventListener('resize',()=>{
@@ -500,6 +518,7 @@ addEventListener('resize',()=>{
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
 });
+
 </script>
 </body>
 </html>
