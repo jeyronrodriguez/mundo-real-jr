@@ -271,6 +271,91 @@ for(let i=0;i<30;i++){
   );
 }
 
+ // ==================================
+ // ÁRBOLES GRANDES CON COPAS MÓVILES
+ // ==================================
+
+const copasArbolesViento = [];
+
+const materialTronco = new THREE.MeshStandardMaterial({
+  color: 0x704321
+});
+
+const materialCopa = new THREE.MeshStandardMaterial({
+  color: 0x246b2d
+});
+
+const geometriaTronco = new THREE.CylinderGeometry(
+  0.35, 0.55, 5.5, 10
+);
+
+const geometriaCopa = new THREE.SphereGeometry(
+  1.8, 12, 10
+);
+
+function crearArbolGrande(x, z) {
+
+  const arbol = new THREE.Group();
+
+  const tronco = new THREE.Mesh(
+    geometriaTronco,
+    materialTronco
+  );
+
+  tronco.position.y = 2.75;
+  arbol.add(tronco);
+
+  const copa = new THREE.Group();
+  copa.position.y = 4.8;
+
+  for (let i = 0; i < 5; i++) {
+
+    const hojas = new THREE.Mesh(
+      geometriaCopa,
+      materialCopa
+    );
+
+    hojas.position.set(
+      (Math.random() - 0.5) * 2.5,
+      Math.random() * 1.5,
+      (Math.random() - 0.5) * 2.5
+    );
+
+    hojas.scale.set(
+      1 + Math.random() * 0.3,
+      0.9 + Math.random() * 0.3,
+      1 + Math.random() * 0.3
+    );
+
+    copa.add(hojas);
+  }
+
+  arbol.add(copa);
+  arbol.position.set(x, 0, z);
+
+  scene.add(arbol);
+
+  copasArbolesViento.push({
+    copa: copa,
+    fase: Math.random() * Math.PI * 2
+  });
+}
+
+// Árboles a ambos lados del terreno
+
+for (let i = 0; i < 8; i++) {
+
+  crearArbolGrande(
+    -30 - Math.random() * 25,
+    -85 + Math.random() * 170
+  );
+
+  crearArbolGrande(
+    30 + Math.random() * 25,
+    -85 + Math.random() * 170
+  );
+}
+
 // PERSONAJE 3D - MUNDO REAL JR
 const player = new THREE.Group();
 
@@ -431,6 +516,19 @@ arbustosViento.forEach(dato => {
 
   dato.objeto.rotation.x =
     Math.cos(tiempoViento*0.8 + dato.fase)*0.025;
+
+});
+
+
+ // VIENTO EN LAS COPAS DE LOS ÁRBOLES
+
+copasArbolesViento.forEach(dato => {
+
+  dato.copa.rotation.z =
+    Math.sin(tiempoViento * 0.5 + dato.fase) * 0.035;
+
+  dato.copa.rotation.x =
+    Math.cos(tiempoViento * 0.5 + dato.fase) * 0.025;
 
 });
 
