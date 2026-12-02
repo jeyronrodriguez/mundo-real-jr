@@ -210,7 +210,11 @@ function parte(geo, material, x,y,z,padre=player){
 }
 
 // Torso
-parte(new THREE.BoxGeometry(1.05,1.35,.55),camisa,0,1.75,0);
+const torso = parte(
+  new THREE.BoxGeometry(1.05,1.35,.55),
+  camisa,
+  0,1.75,0
+);
 
 // Cuello
 parte(new THREE.CylinderGeometry(.17,.18,.25,12),piel,0,2.55,0);
@@ -373,6 +377,16 @@ if (saltando) {
 }
 
 player.position.y = alturaSalto;
+// RESPIRACIÓN NATURAL DEL PERSONAJE
+const respiracion = Math.sin(performance.now() * 0.0025);
+
+if (!walking && !saltando) {
+  torso.scale.y = 1 + respiracion * 0.012;
+  torso.position.y = 1.75 + respiracion * 0.015;
+} else {
+  torso.scale.y = 1;
+  torso.position.y = 1.75;
+}
  const movimiento = walking
   ? Math.sin(performance.now() * (corriendo ? 0.018 : 0.009)) * (corriendo ? 0.9 : 0.5)
   : 0;
