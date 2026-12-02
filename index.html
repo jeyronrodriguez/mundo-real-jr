@@ -557,6 +557,53 @@ for (let i = 0; i < 12; i++) {
 }
 
 
+ // ==================================
+ // VARIACIONES NATURALES DEL SUELO
+ // ==================================
+
+const coloresTerreno = [
+  0x669d50,
+  0x719f55,
+  0x588d48,
+  0x83a85c
+];
+
+const geometriaMancha = new THREE.CircleGeometry(1, 12);
+
+for (let i = 0; i < 45; i++) {
+
+  const lado = Math.random() < 0.5 ? -1 : 1;
+
+  const mancha = new THREE.Mesh(
+    geometriaMancha,
+    new THREE.MeshStandardMaterial({
+      color: coloresTerreno[
+        Math.floor(Math.random() * coloresTerreno.length)
+      ],
+      roughness: 1
+    })
+  );
+
+  mancha.rotation.x = -Math.PI / 2;
+
+  mancha.position.set(
+    lado * (14 + Math.random() * 28),
+    0.025,
+    -85 + Math.random() * 170
+  );
+
+  const tamano = 1.5 + Math.random() * 3;
+
+  mancha.scale.set(
+    tamano,
+    tamano * (0.5 + Math.random() * 0.5),
+    1
+  );
+
+  scene.add(mancha);
+}
+
+
 // PERSONAJE 3D - MUNDO REAL JR
 const player = new THREE.Group();
 
