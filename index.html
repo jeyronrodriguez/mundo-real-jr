@@ -698,6 +698,50 @@ for (let i = 0; i < 6; i++) {
 }
 
 
+ // ==================================
+ // TIERRA NATURAL DEL CAMPO
+ // ==================================
+
+const coloresTierra = [
+  0x87633e,
+  0x99764d,
+  0x755536,
+  0xa1845b
+];
+
+const geometriaTierra = new THREE.SphereGeometry(1, 12, 8);
+
+for (let i = 0; i < 30; i++) {
+
+  const tierra = new THREE.Mesh(
+    geometriaTierra,
+    new THREE.MeshStandardMaterial({
+      color: coloresTierra[
+        Math.floor(Math.random() * coloresTierra.length)
+      ],
+      roughness: 1
+    })
+  );
+
+  const lado = Math.random() < 0.5 ? -1 : 1;
+
+  tierra.position.set(
+    lado * (14 + Math.random() * 22),
+    0.04,
+    -80 + Math.random() * 160
+  );
+
+  tierra.scale.set(
+    1.5 + Math.random() * 2,
+    0.06,
+    1 + Math.random() * 2
+  );
+
+  scene.add(tierra);
+}
+
+
+
 // PERSONAJE 3D - MUNDO REAL JR
 const player = new THREE.Group();
 
@@ -889,6 +933,17 @@ floresViento.forEach(dato => {
 
   dato.objeto.rotation.z =
     Math.sin(tiempoViento * 0.8 + dato.fase) * 0.045;
+
+});
+ // MOVIMIENTO DE LAS NUBES
+
+nubesDominicanas.forEach(nube => {
+
+  nube.position.x += delta * 0.7;
+
+  if (nube.position.x > 100) {
+    nube.position.x = -100;
+  }
 
 });
 
