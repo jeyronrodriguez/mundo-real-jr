@@ -156,6 +156,9 @@ house(18,30,0xe8c99c);
 house(-22,55,0xe5d9b8);
 house(24,60,0xd8c4a0);
 
+// SISTEMA DE VIENTO PARA LA NATURALEZA
+const hojasViento = [];
+
 // Palmeras
 function palm(x,z){
  const group=new THREE.Group();
@@ -179,10 +182,17 @@ function palm(x,z){
    Math.sin(i*Math.PI/4)*2.2
   );
   leaf.rotation.z=Math.cos(i*Math.PI/4)*1.2;
-  leaf.rotation.x=Math.sin(i*Math.PI/4)*1.2;
-  leaf.castShadow=true;
-  group.add(leaf);
- }
+leaf.rotation.x=Math.sin(i*Math.PI/4)*1.2;
+leaf.castShadow=true;
+group.add(leaf);
+
+// Guardar hoja para animarla con el viento
+hojasViento.push({
+  hoja: leaf,
+  baseX: leaf.rotation.x,
+  baseZ: leaf.rotation.z,
+  fase: Math.random() * Math.PI * 2
+});
  group.position.set(x,0,z);
  scene.add(group);
 }
@@ -325,6 +335,16 @@ let walking=false;
 function animate(){
  requestAnimationFrame(animate);
  const delta=Math.min(clock.getDelta(),0.05);
+// VIENTO NATURAL EN LAS PALMERAS
+const tiempoViento = performance.now() * 0.001;
+
+hojasViento.forEach(dato => {
+  dato.hoja.rotation.z =
+    dato.baseZ + Math.sin(tiempoViento + dato.fase) * 0.09;
+
+  dato.hoja.rotation.x =
+    dato.baseX + Math.cos(tiempoViento + dato.fase) * 0.06;
+});
 
  const direction=new THREE.Vector3(
   (keys.right?1:0)-(keys.left?1:0),
