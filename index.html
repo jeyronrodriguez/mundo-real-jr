@@ -306,6 +306,10 @@ addEventListener('keyup',e=>{
 
 // Cámara y movimiento
 const clock=new THREE.Clock();
+// CONTROL DE ACELERACIÓN Y FRENADO
+const velocidadActual = new THREE.Vector3();
+const aceleracion = 35;
+const frenado = 45;
 const cameraOffset = new THREE.Vector3(0, 5, 9);
 const cameraTarget = new THREE.Vector3();
 const ejeVertical = new THREE.Vector3(0, 1, 0);
@@ -393,16 +397,6 @@ legs.forEach((leg, i) => {
       ? (i === 0 ? movimiento : -movimiento)
       : 0;
   }
-});
-
-legs.forEach((leg,i)=>{
-  leg.rotation.x = walking ?
-    (i===0 ? movimiento : -movimiento) : 0;
-});
-
-arms.forEach((arm,i)=>{
-  arm.rotation.x = walking ?
-    (i===0 ? -movimiento : movimiento) : 0;
 });
 
  // CÁMARA QUE SIGUE AL PERSONAJE
