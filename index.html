@@ -323,14 +323,28 @@ function animate(){
 
  walking=direction.length()>0;
 
- if(walking){
+ // MOVIMIENTO SUAVE DEL PERSONAJE
+if (walking) {
   direction.normalize();
-  player.position.addScaledVector(
-    direction,
-    (corriendo ? 15 : 8) * delta
+
+  const velocidadObjetivo = corriendo ? 15 : 8;
+
+  velocidadActual.lerp(
+    direction.clone().multiplyScalar(velocidadObjetivo),
+    Math.min(1, aceleracion * delta)
   );
-  player.rotation.y=Math.atan2(direction.x,direction.z);
+
+  player.rotation.y = Math.atan2(direction.x, direction.z);
+
+} else {
+  velocidadActual.lerp(
+    new THREE.Vector3(0, 0, 0),
+    Math.min(1, frenado * delta)
+  );
 }
+
+player.position.x += velocidadActual.x * delta;
+player.position.z += velocidadActual.z * delta;
 
 // SISTEMA DE SALTO
 if (saltando) {
