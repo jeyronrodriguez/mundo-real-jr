@@ -223,6 +223,9 @@ parte(new THREE.CylinderGeometry(.17,.18,.25,12),piel,0,2.55,0);
 parte(new THREE.SphereGeometry(.43,24,24),piel,0,2.95,0);
 
 // Cabello
+const cabeza = player.children.find(
+  pieza => pieza.geometry?.type === 'SphereGeometry'
+);
 const pelo=parte(new THREE.SphereGeometry(.435,20,16),cabello,0,3.12,-.04);
 pelo.scale.set(1,0.65,1);
 
@@ -390,6 +393,16 @@ if (!walking && !saltando) {
  const movimiento = walking
   ? Math.sin(performance.now() * (corriendo ? 0.018 : 0.009)) * (corriendo ? 0.9 : 0.5)
   : 0;
+  
+// MOVIMIENTO NATURAL DE LA CABEZA
+const tiempoCabeza = performance.now() * 0.003;
+
+if (walking) {
+  cabeza.rotation.z =
+    Math.sin(tiempoCabeza) * (corriendo ? 0.035 : 0.02);
+} else {
+  cabeza.rotation.z = Math.sin(tiempoCabeza * 0.5) * 0.008;
+}
 
 // ANIMACIÓN DE LOS BRAZOS
 arms.forEach((arm, i) => {
