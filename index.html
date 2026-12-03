@@ -1,57 +1,61 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>MUNDO REAL JR</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;overflow:hidden;font-family:Arial;background:#87ceeb}
 #game{width:100vw;height:100vh;display:block}
 #hud{
-position:fixed;top:12px;left:12px;
-color:white;background:#073b2bcc;
-padding:12px 16px;border-radius:12px;
-font-weight:bold;z-index:2
+ position:fixed;top:12px;left:12px;z-index:2;
+ color:white;background:#073b2bcc;
+ padding:12px 16px;border-radius:12px;font-weight:bold
 }
 #controls{
-position:fixed;bottom:25px;left:0;right:0;
-display:flex;justify-content:space-between;
-padding:0 25px;z-index:3;pointer-events:none
+ position:fixed;bottom:25px;left:0;right:0;
+ display:flex;justify-content:space-between;
+ padding:0 20px;z-index:3;pointer-events:none
 }
-.pad{display:grid;grid-template-columns:55px 55px 55px;gap:5px;pointer-events:auto}
+.pad{display:grid;grid-template-columns:52px 52px 52px;gap:5px;pointer-events:auto}
 button{
-border:1px solid #ffffff88;
-background:#073b2bcc;color:white;
-font-size:23px;border-radius:13px;
-width:55px;height:55px;touch-action:none
+ width:52px;height:52px;border:1px solid #ffffff88;
+ background:#073b2bcc;color:white;font-size:22px;
+ border-radius:13px;touch-action:none
 }
 .empty{visibility:hidden}
-#help{position:fixed;bottom:10px;left:0;right:0;
-text-align:center;color:white;font-size:11px;
-pointer-events:none;text-shadow:1px 1px 3px black}
+#help{
+ position:fixed;bottom:8px;left:0;right:0;
+ text-align:center;color:white;font-size:11px;
+ text-shadow:1px 1px 3px black;pointer-events:none
+}
 </style>
 </head>
+
 <body>
 
-<div id="hud">MUNDO REAL JR<br><small>República Dominicana</small></div>
+<div id="hud">MUNDO REAL JR<br><small>República Dominicana 🇩🇴</small></div>
 
 <div id="controls">
-  <div class="pad">
-    <button class="empty"></button>
-    <button data-dir="up">▲</button>
-    <button class="empty"></button>
-    <button data-dir="left">◀</button>
-    <button data-dir="down">▼</button>
-    <button data-dir="right">▶</button>
-  </div>
-  <div style="display:flex;flex-direction:column;gap:12px;pointer-events:auto">
-    <button id="runButton" style="width:85px;font-size:14px">CORRER</button>
-    <button id="jumpButton" style="width:85px;font-size:14px">SALTAR</button>
-  </div>
+ <div class="pad">
+  <button class="empty"></button>
+  <button data-dir="up">▲</button>
+  <button class="empty"></button>
+  <button data-dir="left">◀</button>
+  <button data-dir="down">▼</button>
+  <button data-dir="right">▶</button>
+ </div>
+
+ <div style="display:flex;flex-direction:column;gap:10px;pointer-events:auto">
+  <button id="runButton" style="width:85px;font-size:13px">CORRER</button>
+  <button id="jumpButton" style="width:85px;font-size:13px">SALTAR</button>
+ </div>
 </div>
 
-<div id="help">Usa los controles para caminar</div>
+<div id="help">Usa las flechas para caminar · CORRER · SALTAR</div>
 
 <script type="importmap">
 {
@@ -64,1033 +68,1268 @@ pointer-events:none;text-shadow:1px 1px 3px black}
 <script type="module">
 import * as THREE from 'three';
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x87ceeb);
-scene.fog = new THREE.Fog(0x87ceeb, 45, 150);
+// ==================================
+// ESCENA Y CÁMARA
+// ==================================
 
-const camera = new THREE.PerspectiveCamera(
-  65, innerWidth/innerHeight, 0.1, 300
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x87ceeb);
+scene.fog=new THREE.Fog(0x87ceeb,100,260);
+
+const camera=new THREE.PerspectiveCamera(
+ 65,innerWidth/innerHeight,0.1,450
 );
 
-const renderer = new THREE.WebGLRenderer({antialias:true});
+const renderer=new THREE.WebGLRenderer({
+ antialias:true
+});
+
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-document.body.insertBefore(renderer.domElement, document.getElementById('hud'));
-renderer.domElement.id = 'game';
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+
+document.body.insertBefore(
+ renderer.domElement,
+ document.getElementById('hud')
+);
+
+renderer.domElement.id='game';
 
 scene.add(new THREE.HemisphereLight(0xffffff,0x526b39,2));
 
-const sun = new THREE.DirectionalLight(0xffffff,2.5);
-sun.position.set(-25,40,20);
-sun.castShadow = true;
-scene.add(sun);
+const sol=new THREE.DirectionalLight(0xffffff,2.2);
+sol.position.set(-35,60,25);
+sol.castShadow=true;
+sol.shadow.mapSize.set(1024,1024);
+scene.add(sol);
 
-// Terreno
-const ground = new THREE.Mesh(
- new THREE.PlaneGeometry(220,220),
- new THREE.MeshStandardMaterial({color:0x579344})
+// ==================================
+// MATERIALES
+// ==================================
+
+const mat=(color,roughness=1)=>new THREE.MeshStandardMaterial({
+ color,roughness
+});
+
+const verdeSuelo=mat(0x579344);
+const verdeArbol=mat(0x286b30);
+const troncoMat=mat(0x704321);
+const carreteraMat=mat(0x414141);
+const blancoMat=mat(0xffffff);
+
+// ==================================
+// TERRENO
+// ==================================
+
+const terreno=new THREE.Mesh(
+ new THREE.PlaneGeometry(240,240),
+ verdeSuelo
 );
-ground.rotation.x=-Math.PI/2;
-ground.receiveShadow=true;
-scene.add(ground);
 
-// Carretera
-function road(x,z,w,d){
- const r=new THREE.Mesh(
-  new THREE.BoxGeometry(w,0.12,d),
-  new THREE.MeshStandardMaterial({color:0x444444})
- );
- r.position.set(x,0.07,z);
- r.receiveShadow=true;
- scene.add(r);
-}
-road(0,0,12,180);
-road(0,0,180,12);
+terreno.rotation.x=-Math.PI/2;
+terreno.receiveShadow=true;
+scene.add(terreno);
 
-// Marcas de carretera
-for(let z=-85;z<90;z+=13){
- const line=new THREE.Mesh(
-  new THREE.BoxGeometry(.25,.15,6),
-  new THREE.MeshStandardMaterial({color:0xffffff})
+// Caminos principales
+function crearCamino(x,z,w,d,color=0x414141){
+ const camino=new THREE.Mesh(
+  new THREE.BoxGeometry(w,0.13,d),
+  mat(color)
  );
- line.position.set(0,.16,z);
- scene.add(line);
+ camino.position.set(x,0.07,z);
+ camino.receiveShadow=true;
+ scene.add(camino);
 }
 
-// Casas
-function house(x,z,color){
- const group=new THREE.Group();
+crearCamino(0,0,12,190);
+crearCamino(0,0,190,12);
 
- const base=new THREE.Mesh(
+// Líneas de carretera
+for(let z=-88;z<95;z+=13){
+ const linea=new THREE.Mesh(
+  new THREE.BoxGeometry(0.22,0.15,6),
+  blancoMat
+ );
+ linea.position.set(0,0.16,z);
+ scene.add(linea);
+}
+
+for(let x=-88;x<95;x+=13){
+ const linea=new THREE.Mesh(
+  new THREE.BoxGeometry(6,0.15,0.22),
+  blancoMat
+ );
+ linea.position.set(x,0.16,0);
+ scene.add(linea);
+}
+
+// ==================================
+// CAMINOS DE TIERRA
+// ==================================
+
+const tierraMat=mat(0x99764d);
+
+function caminoTierra(x,z,w,d){
+ const camino=new THREE.Mesh(
+  new THREE.BoxGeometry(w,0.08,d),
+  tierraMat
+ );
+ camino.position.set(x,0.045,z);
+ scene.add(camino);
+}
+
+caminoTierra(-37,-25,28,5);
+caminoTierra(37,35,30,5);
+caminoTierra(-35,65,5,35);
+
+// ==================================
+// CASAS DOMINICANAS
+// ==================================
+
+function crearCasa(x,z,color,techo=0x914b2e){
+
+ const casa=new THREE.Group();
+
+ const paredes=new THREE.Mesh(
   new THREE.BoxGeometry(9,5,8),
-  new THREE.MeshStandardMaterial({color})
+  mat(color)
  );
- base.position.y=2.5;
- base.castShadow=true;
- group.add(base);
+ paredes.position.y=2.5;
+ paredes.castShadow=true;
+ casa.add(paredes);
 
- const roof=new THREE.Mesh(
+ const tejado=new THREE.Mesh(
   new THREE.ConeGeometry(7,3,4),
-  new THREE.MeshStandardMaterial({color:0x914b2e})
+  mat(techo)
  );
- roof.position.y=6.5;
- roof.rotation.y=Math.PI/4;
- roof.scale.z=0.8;
- roof.castShadow=true;
- group.add(roof);
+ tejado.position.y=6.5;
+ tejado.rotation.y=Math.PI/4;
+ tejado.scale.z=0.8;
+ casa.add(tejado);
 
- const door=new THREE.Mesh(
-  new THREE.BoxGeometry(1.4,2.8,.15),
-  new THREE.MeshStandardMaterial({color:0x59331d})
+ const puerta=new THREE.Mesh(
+  new THREE.BoxGeometry(1.4,2.8,0.16),
+  mat(0x59331d)
  );
- door.position.set(0,1.4,4.08);
- group.add(door);
+ puerta.position.set(0,1.4,4.08);
+ casa.add(puerta);
 
- group.position.set(x,0,z);
- scene.add(group);
+ for(const lado of [-2.8,2.8]){
+  const ventana=new THREE.Mesh(
+   new THREE.BoxGeometry(1.5,1.25,0.17),
+   mat(0x8bd1e5)
+  );
+  ventana.position.set(lado,3,4.1);
+  casa.add(ventana);
+
+  const marco=new THREE.Mesh(
+   new THREE.BoxGeometry(1.7,0.12,0.2),
+   mat(0xffffff)
+  );
+  marco.position.set(lado,3.65,4.12);
+  casa.add(marco);
+ }
+
+ casa.position.set(x,0,z);
+ scene.add(casa);
 }
-house(-16,-18,0xe8d4ad);
-house(17,-25,0xf0dfc0);
-house(-18,24,0xd8c5a4);
-house(18,30,0xe8c99c);
-house(-22,55,0xe5d9b8);
-house(24,60,0xd8c4a0);
 
-// SISTEMA DE VIENTO PARA LA NATURALEZA
-const hojasViento = [];
+crearCasa(-18,-22,0xe8d4ad,0x914b2e);
+crearCasa(19,-32,0xf0dfc0,0x9a3428);
+crearCasa(-20,28,0xd8c5a4,0x777777);
+crearCasa(20,38,0xe8c99c,0x914b2e);
+crearCasa(-25,65,0xe5d9b8,0x777777);
+crearCasa(26,68,0xd8c4a0,0x9a3428);
 
-// Palmeras
-function palm(x,z){
- const group=new THREE.Group();
+// ==================================
+// SISTEMA DE VIENTO
+// ==================================
 
- const trunk=new THREE.Mesh(
-  new THREE.CylinderGeometry(.25,.4,9,8),
-  new THREE.MeshStandardMaterial({color:0x80502b})
+const hojasViento=[];
+const copasArbolesViento=[];
+const arbustosViento=[];
+const hierbaViento=[];
+const floresViento=[];
+
+// ==================================
+// PALMERAS
+// ==================================
+
+const troncoPalmeraGeo=
+ new THREE.CylinderGeometry(0.25,0.4,9,8);
+
+const hojaPalmeraGeo=
+ new THREE.ConeGeometry(0.65,7,5);
+
+const hojaPalmeraMat=mat(0x176b35);
+
+function crearPalmera(x,z){
+
+ const grupo=new THREE.Group();
+
+ const tronco=new THREE.Mesh(
+  troncoPalmeraGeo,
+  mat(0x80502b)
  );
- trunk.position.y=4.5;
- trunk.castShadow=true;
- group.add(trunk);
+ tronco.position.y=4.5;
+ grupo.add(tronco);
 
  for(let i=0;i<8;i++){
-  const leaf=new THREE.Mesh(
-   new THREE.ConeGeometry(.65,7,5),
-   new THREE.MeshStandardMaterial({color:0x176b35})
+  const hoja=new THREE.Mesh(
+   hojaPalmeraGeo,
+   hojaPalmeraMat
   );
-  leaf.position.set(
-   Math.cos(i*Math.PI/4)*2.2,
-   8,
-   Math.sin(i*Math.PI/4)*2.2
-  );
-  leaf.rotation.z=Math.cos(i*Math.PI/4)*1.2;
-  leaf.rotation.x=Math.sin(i*Math.PI/4)*1.2;
-  leaf.castShadow=true;
-  group.add(leaf);
 
-  // Guardar hoja para animarla con el viento
+  const a=i*Math.PI/4;
+
+  hoja.position.set(
+   Math.cos(a)*2.2,
+   8,
+   Math.sin(a)*2.2
+  );
+
+  hoja.rotation.z=Math.cos(a)*1.2;
+  hoja.rotation.x=Math.sin(a)*1.2;
+
+  grupo.add(hoja);
+
   hojasViento.push({
-    hoja: leaf,
-    baseX: leaf.rotation.x,
-    baseZ: leaf.rotation.z,
-    fase: Math.random() * Math.PI * 2
+   hoja,
+   baseX:hoja.rotation.x,
+   baseZ:hoja.rotation.z,
+   fase:Math.random()*6
   });
  }
 
- // Colocar la palmera fuera del ciclo de hojas
- group.position.set(x,0,z);
- scene.add(group);
+ grupo.position.set(x,0,z);
+ scene.add(grupo);
 }
 
-// Crear las 22 palmeras
-for(let i=0;i<22;i++){
- palm(-35-Math.random()*35,-85+i*8);
- palm(35+Math.random()*35,-85+i*8);
+for(let i=0;i<20;i++){
+ crearPalmera(-35-Math.random()*35,-85+i*9);
+ crearPalmera(35+Math.random()*35,-85+i*9);
 }
 
 // ==================================
-// ARBUSTOS Y VEGETACIÓN
+// ÁRBOLES TROPICALES Y MANGOS
 // ==================================
 
-const arbustosViento = [];
+const copaGeo=new THREE.SphereGeometry(2,12,10);
+
+function crearArbol(x,z,tipo='mango'){
+
+ const arbol=new THREE.Group();
+
+ const tronco=new THREE.Mesh(
+  new THREE.CylinderGeometry(0.35,0.55,5.5,9),
+  troncoMat
+ );
+ tronco.position.y=2.75;
+ arbol.add(tronco);
+
+ const copa=new THREE.Group();
+ copa.position.y=4.8;
+
+ const color=tipo==='mango'?0x286b30:0x347c38;
+
+ for(let i=0;i<6;i++){
+  const hojas=new THREE.Mesh(
+   copaGeo,
+   mat(color)
+  );
+
+  hojas.position.set(
+   (Math.random()-0.5)*3,
+   Math.random()*1.6,
+   (Math.random()-0.5)*3
+  );
+
+  hojas.scale.set(
+   1+Math.random()*0.35,
+   0.8+Math.random()*0.35,
+   1+Math.random()*0.35
+  );
+
+  copa.add(hojas);
+ }
+
+ arbol.add(copa);
+ arbol.position.set(x,0,z);
+ scene.add(arbol);
+
+ copasArbolesViento.push({
+  copa,
+  fase:Math.random()*6
+ });
+
+ // Mangos
+ if(tipo==='mango'){
+  for(let i=0;i<3;i++){
+   const fruta=new THREE.Mesh(
+    new THREE.SphereGeometry(0.16,8,8),
+    mat(0xc5a52a)
+   );
+   fruta.position.set(
+    (Math.random()-0.5)*3,
+    4.7+Math.random()*1.5,
+    (Math.random()-0.5)*3
+   );
+   arbol.add(fruta);
+  }
+ }
+}
+
+for(let i=0;i<12;i++){
+ crearArbol(-30-Math.random()*25,-85+Math.random()*170,'mango');
+ crearArbol(30+Math.random()*25,-85+Math.random()*170,'tropical');
+}
+
+// ==================================
+// PLANTAS DE PLÁTANO Y GUINEO
+// ==================================
+
+function crearPlatano(x,z){
+
+ const planta=new THREE.Group();
+
+ const tallo=new THREE.Mesh(
+  new THREE.CylinderGeometry(0.25,0.4,2.5,8),
+  mat(0x4d8737)
+ );
+ tallo.position.y=1.25;
+ planta.add(tallo);
+
+ for(let i=0;i<7;i++){
+  const hoja=new THREE.Mesh(
+   new THREE.BoxGeometry(0.45,0.08,3.5),
+   mat(0x287a32)
+  );
+
+  const a=i*Math.PI*2/7;
+
+  hoja.position.set(
+   Math.cos(a)*1.1,
+   2.6+Math.sin(i)*0.3,
+   Math.sin(a)*1.1
+  );
+
+  hoja.rotation.y=-a;
+  hoja.rotation.x=-0.15;
+  planta.add(hoja);
+
+  hojasViento.push({
+   hoja,
+   baseX:hoja.rotation.x,
+   baseZ:hoja.rotation.z,
+   fase:Math.random()*6
+  });
+ }
+
+ planta.position.set(x,0,z);
+ scene.add(planta);
+}
+
+for(let i=0;i<12;i++){
+ crearPlatano(-17-Math.random()*10,-75+Math.random()*150);
+ crearPlatano(17+Math.random()*10,-75+Math.random()*150);
+}
+
+// ==================================
+// ARBUSTOS
+// ==================================
 
 function crearArbusto(x,z){
 
-  const arbusto = new THREE.Group();
+ const grupo=new THREE.Group();
 
-  const verde = new THREE.MeshStandardMaterial({
-    color: 0x287a32
-  });
+ for(let i=0;i<5;i++){
+  const hoja=new THREE.Mesh(
+   new THREE.SphereGeometry(0.8+Math.random()*0.3,10,8),
+   mat(0x287a32)
+  );
 
-  for(let i=0;i<5;i++){
+  hoja.position.set(
+   (Math.random()-0.5)*1.5,
+   0.5+Math.random()*0.5,
+   (Math.random()-0.5)*1.5
+  );
 
-    const hoja = new THREE.Mesh(
-      new THREE.SphereGeometry(
-        0.7 + Math.random()*0.3,
-        12,
-        10
-      ),
-      verde
-    );
+  hoja.scale.y=0.8;
+  grupo.add(hoja);
+ }
 
-    hoja.position.set(
-      (Math.random()-0.5)*1.5,
-      0.5 + Math.random()*0.5,
-      (Math.random()-0.5)*1.5
-    );
+ grupo.position.set(x,0,z);
+ scene.add(grupo);
 
-    hoja.scale.y = 0.8;
-    hoja.castShadow = true;
-
-    arbusto.add(hoja);
-  }
-
-  arbusto.position.set(x,0,z);
-
-  scene.add(arbusto);
-
-  arbustosViento.push({
-    objeto: arbusto,
-    fase: Math.random()*Math.PI*2
-  });
+ arbustosViento.push({
+  objeto:grupo,
+  fase:Math.random()*6
+ });
 }
 
-// Crear vegetación a los lados del camino
+for(let i=0;i<25;i++){
+ crearArbusto(-13-Math.random()*12,-85+Math.random()*170);
+ crearArbusto(13+Math.random()*12,-85+Math.random()*170);
+}
+
+// ==================================
+// HIERBA
+// ==================================
+
+const geoHierba=new THREE.ConeGeometry(0.08,0.85,5);
+
+const coloresHierba=[
+ 0x347b32,0x438d36,0x619b42,0x286b2d,0x78a943
+];
+
+function crearHierba(x,z){
+
+ const grupo=new THREE.Group();
+
+ for(let i=0;i<5;i++){
+  const hoja=new THREE.Mesh(
+   geoHierba,
+   mat(coloresHierba[Math.floor(Math.random()*5)])
+  );
+
+  hoja.position.set(
+   (Math.random()-0.5)*0.5,
+   0.4,
+   (Math.random()-0.5)*0.5
+  );
+
+  hoja.rotation.z=(Math.random()-0.5)*0.5;
+  grupo.add(hoja);
+ }
+
+ grupo.position.set(x,0,z);
+ scene.add(grupo);
+
+ hierbaViento.push({
+  objeto:grupo,
+  fase:Math.random()*6
+ });
+}
+
+for(let i=0;i<55;i++){
+ crearHierba(-14-Math.random()*25,-85+Math.random()*170);
+ crearHierba(14+Math.random()*25,-85+Math.random()*170);
+}
+
+// ==================================
+// FLORES
+// ==================================
+
+const coloresFlores=[
+ 0xffd12e,0xff6b8a,0xffffff,0xb56be0,0xff8833
+];
+
+function crearFlor(x,z){
+
+ const flor=new THREE.Group();
+
+ const tallo=new THREE.Mesh(
+  new THREE.CylinderGeometry(0.025,0.035,0.7,6),
+  mat(0x347b32)
+ );
+ tallo.position.y=0.35;
+ flor.add(tallo);
+
+ const cabeza=new THREE.Group();
+ cabeza.position.y=0.7;
+
+ const color=coloresFlores[
+  Math.floor(Math.random()*coloresFlores.length)
+ ];
+
+ for(let i=0;i<5;i++){
+  const petalo=new THREE.Mesh(
+   new THREE.SphereGeometry(0.16,8,8),
+   mat(color)
+  );
+
+  const a=i*Math.PI*2/5;
+  petalo.position.set(Math.cos(a)*0.19,0,Math.sin(a)*0.19);
+  petalo.scale.set(1,0.65,1.35);
+  cabeza.add(petalo);
+ }
+
+ cabeza.add(new THREE.Mesh(
+  new THREE.SphereGeometry(0.1,8,8),
+  mat(0xffd52a)
+ ));
+
+ flor.add(cabeza);
+ flor.position.set(x,0,z);
+ scene.add(flor);
+
+ floresViento.push({
+  objeto:flor,
+  fase:Math.random()*6
+ });
+}
+
+for(let i=0;i<18;i++){
+ crearFlor(-15-Math.random()*10,-75+Math.random()*150);
+ crearFlor(15+Math.random()*10,-75+Math.random()*150);
+}
+
+// ==================================
+// CERCAS RURALES
+// ==================================
+
+function crearCerca(x,z,longitud,rotacion=0){
+
+ const cerca=new THREE.Group();
+
+ const postes=Math.floor(longitud/3);
+
+ for(let i=0;i<=postes;i++){
+  const poste=new THREE.Mesh(
+   new THREE.BoxGeometry(0.18,1.5,0.18),
+   mat(0x76502c)
+  );
+
+  poste.position.set(i*3,0.75,0);
+  cerca.add(poste);
+ }
+
+ for(let y of [0.5,1.1]){
+  const tabla=new THREE.Mesh(
+   new THREE.BoxGeometry(longitud,0.13,0.12),
+   mat(0x987044)
+  );
+  tabla.position.set(longitud/2, y, 0);
+  cerca.add(tabla);
+ }
+
+ cerca.position.set(x,0,z);
+ cerca.rotation.y=rotacion;
+ scene.add(cerca);
+}
+
+crearCerca(-48,-30,30);
+crearCerca(45,45,30);
+crearCerca(-45,60,25,Math.PI/2);
+
+// ==================================
+// MONTAÑAS DOMINICANAS
+// ==================================
+
+const coloresMontanas=[
+ 0x496b43,0x587b4a,0x718b58,0x3f6340,0x52764b
+];
 
 for(let i=0;i<30;i++){
 
-  crearArbusto(
-    -13-Math.random()*12,
-    -85+Math.random()*170
-  );
+ const lado=i%2===0?-1:1;
 
-  crearArbusto(
-    13+Math.random()*12,
-    -85+Math.random()*170
-  );
+ const montana=new THREE.Mesh(
+  new THREE.ConeGeometry(
+   1,
+   1,
+   7
+  ),
+  mat(coloresMontanas[i%5])
+ );
+
+ montana.position.set(
+  lado*(70+Math.random()*75),
+  13+Math.random()*10,
+  -130+Math.random()*260
+ );
+
+ montana.scale.set(
+  25+Math.random()*30,
+  35+Math.random()*35,
+  22+Math.random()*25
+ );
+
+ scene.add(montana);
 }
 
- // ==================================
- // ÁRBOLES GRANDES CON COPAS MÓVILES
- // ==================================
+// Colinas cercanas
+for(let i=0;i<14;i++){
 
-const copasArbolesViento = [];
+ const colina=new THREE.Mesh(
+  new THREE.SphereGeometry(1,12,8),
+  mat(0x63894d)
+ );
 
-const materialTronco = new THREE.MeshStandardMaterial({
-  color: 0x704321
-});
+ colina.position.set(
+  (Math.random()<0.5?-1:1)*(40+Math.random()*35),
+  -3,
+  -100+Math.random()*200
+ );
 
-const materialCopa = new THREE.MeshStandardMaterial({
-  color: 0x246b2d
-});
+ colina.scale.set(
+  25+Math.random()*20,
+  12+Math.random()*10,
+  25+Math.random()*20
+ );
 
-const geometriaTronco = new THREE.CylinderGeometry(
-  0.35, 0.55, 5.5, 10
-);
-
-const geometriaCopa = new THREE.SphereGeometry(
-  1.8, 12, 10
-);
-
-function crearArbolGrande(x, z) {
-
-  const arbol = new THREE.Group();
-
-  const tronco = new THREE.Mesh(
-    geometriaTronco,
-    materialTronco
-  );
-
-  tronco.position.y = 2.75;
-  arbol.add(tronco);
-
-  const copa = new THREE.Group();
-  copa.position.y = 4.8;
-
-  for (let i = 0; i < 5; i++) {
-
-    const hojas = new THREE.Mesh(
-      geometriaCopa,
-      materialCopa
-    );
-
-    hojas.position.set(
-      (Math.random() - 0.5) * 2.5,
-      Math.random() * 1.5,
-      (Math.random() - 0.5) * 2.5
-    );
-
-    hojas.scale.set(
-      1 + Math.random() * 0.3,
-      0.9 + Math.random() * 0.3,
-      1 + Math.random() * 0.3
-    );
-
-    copa.add(hojas);
-  }
-
-  arbol.add(copa);
-  arbol.position.set(x, 0, z);
-
-  scene.add(arbol);
-
-  copasArbolesViento.push({
-    copa: copa,
-    fase: Math.random() * Math.PI * 2
-  });
-}
-
-// Árboles a ambos lados del terreno
-
-for (let i = 0; i < 8; i++) {
-
-  crearArbolGrande(
-    -30 - Math.random() * 25,
-    -85 + Math.random() * 170
-  );
-
-  crearArbolGrande(
-    30 + Math.random() * 25,
-    -85 + Math.random() * 170
-  );
-}
-
- 
- // ==================================
- // VEGETACIÓN TROPICAL MEJORADA
- // ==================================
-
-const vegetacionViento = [];
-const floresViento = [];
-
-const coloresHierba = [
-  0x347b32,
-  0x438d36,
-  0x619b42,
-  0x286b2d,
-  0x78a943
-];
-
-const geometriaHojaHierba =
-  new THREE.ConeGeometry(0.085, 0.9, 5);
-
-function crearHierba(x, z) {
-
-  const grupo = new THREE.Group();
-
-  for (let i = 0; i < 7; i++) {
-
-    const material = new THREE.MeshStandardMaterial({
-      color: coloresHierba[
-        Math.floor(Math.random() * coloresHierba.length)
-      ]
-    });
-
-    const hoja = new THREE.Mesh(
-      geometriaHojaHierba,
-      material
-    );
-
-    hoja.position.set(
-      (Math.random() - 0.5) * 0.55,
-      0.43,
-      (Math.random() - 0.5) * 0.55
-    );
-
-    hoja.rotation.z = (Math.random() - 0.5) * 0.5;
-    hoja.rotation.x = (Math.random() - 0.5) * 0.5;
-
-    grupo.add(hoja);
-  }
-
-  grupo.position.set(x, 0, z);
-  scene.add(grupo);
-
-  vegetacionViento.push({
-    objeto: grupo,
-    fase: Math.random() * Math.PI * 2
-  });
-}
-
-for (let i = 0; i < 35; i++) {
-
-  crearHierba(
-    -14 - Math.random() * 12,
-    -80 + Math.random() * 160
-  );
-
-  crearHierba(
-    14 + Math.random() * 12,
-    -80 + Math.random() * 160
-  );
+ scene.add(colina);
 }
 
 // ==================================
-// FLORES SILVESTRES MÁS NATURALES
+// NUBES
 // ==================================
 
-const coloresFlores = [
-  0xffd12e,
-  0xff6b8a,
-  0xffffff,
-  0xb56be0,
-  0xff8833
-];
+const nubes=[];
 
-const geometriaPetalo =
-  new THREE.SphereGeometry(0.16, 10, 8);
+for(let i=0;i<12;i++){
 
-function crearFlor(x, z) {
+ const nube=new THREE.Group();
 
-  const flor = new THREE.Group();
-
-  const tallo = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.025, 0.035, 0.7, 6),
-    new THREE.MeshStandardMaterial({ color: 0x347b32 })
+ for(let j=0;j<5;j++){
+  const parte=new THREE.Mesh(
+   new THREE.SphereGeometry(1,10,8),
+   new THREE.MeshBasicMaterial({color:0xffffff})
   );
 
-  tallo.position.y = 0.35;
-  flor.add(tallo);
+  parte.position.set((j-2)*1.5,Math.random()*0.5,0);
+  parte.scale.set(1.8,0.8,1.1);
+  nube.add(parte);
+ }
 
-  const cabeza = new THREE.Group();
-  cabeza.position.y = 0.7;
+ nube.position.set(
+  -90+Math.random()*180,
+  22+Math.random()*15,
+  -100+Math.random()*150
+ );
 
-  const color = coloresFlores[
-    Math.floor(Math.random() * coloresFlores.length)
-  ];
+ scene.add(nube);
+ nubes.push(nube);
+}
 
-  const materialPetalo = new THREE.MeshStandardMaterial({
-    color: color
-  });
+// ==================================
+// PÁJAROS VOLANDO
+// ==================================
 
-  for (let i = 0; i < 5; i++) {
+const pajaros=[];
 
-    const petalo = new THREE.Mesh(
-      geometriaPetalo,
-      materialPetalo
-    );
+function crearPajaro(x,y,z){
 
-    const angulo = i * Math.PI * 2 / 5;
+ const pajaro=new THREE.Group();
 
-    petalo.position.set(
-      Math.cos(angulo) * 0.19,
-      0,
-      Math.sin(angulo) * 0.19
-    );
+ const cuerpo=new THREE.Mesh(
+  new THREE.SphereGeometry(0.22,8,8),
+  mat(0x30302b)
+ );
+ cuerpo.scale.set(1.3,0.7,0.7);
+ pajaro.add(cuerpo);
 
-    petalo.scale.set(1, 0.65, 1.35);
-    cabeza.add(petalo);
+ const alaGeo=new THREE.BoxGeometry(0.8,0.06,0.25);
+
+ const ala1=new THREE.Mesh(alaGeo,mat(0x242424));
+ const ala2=new THREE.Mesh(alaGeo,mat(0x242424));
+
+ ala1.position.x=-0.45;
+ ala2.position.x=0.45;
+ pajaro.add(ala1,ala2);
+
+ pajaro.position.set(x,y,z);
+ scene.add(pajaro);
+
+ pajaros.push({
+  objeto:pajaro,
+  ala1,ala2,
+  fase:Math.random()*6,
+  velocidad:2+Math.random()*2
+ });
+}
+
+for(let i=0;i<7;i++){
+ crearPajaro(-40+Math.random()*80,15+Math.random()*12,-70+Math.random()*140);
+}
+
+// ==================================
+// VEHÍCULOS DOMINICANOS
+// ==================================
+
+const vehiculos=[];
+
+function crearVehiculo(tipo,color,eje,posición,velocidad){
+
+ const vehiculo=new THREE.Group();
+
+ const esGuagua=tipo==='guagua';
+ const esMotor=tipo==='motor';
+ const esCamioneta=tipo==='camioneta';
+
+ const largo=esGuagua?5.2:esMotor?2.2:esCamioneta?4.5:3.7;
+ const ancho=esGuagua?1.9:esMotor?0.8:1.7;
+ const alto=esGuagua?2.5:esMotor?1.4:1.6;
+
+ // Carrocería
+ const carroceria=new THREE.Mesh(
+  new THREE.BoxGeometry(ancho,alto*0.55,largo),
+  mat(color,0.65)
+ );
+ carroceria.position.y=alto*0.45;
+ carroceria.castShadow=true;
+ vehiculo.add(carroceria);
+
+ if(!esMotor){
+
+  // Cabina
+  const cabina=new THREE.Mesh(
+   new THREE.BoxGeometry(ancho*0.85,alto*0.55,largo*0.48),
+   mat(color)
+  );
+  cabina.position.set(0,alto*0.85,-0.15);
+  vehiculo.add(cabina);
+
+  // Ventanas laterales
+  for(const lado of [-1,1]){
+   const ventana=new THREE.Mesh(
+    new THREE.BoxGeometry(0.035,alto*0.32,largo*0.34),
+    new THREE.MeshStandardMaterial({
+     color:0x8bc5d8,
+     metalness:0.15,
+     roughness:0.25
+    })
+   );
+
+   ventana.position.set(
+    lado*(ancho*0.43),
+    alto*0.87,
+    -0.15
+   );
+
+   vehiculo.add(ventana);
   }
 
-  const centro = new THREE.Mesh(
-    new THREE.SphereGeometry(0.105, 10, 8),
-    new THREE.MeshStandardMaterial({ color: 0xffd52a })
+  // Parabrisas delantero
+  const parabrisas=new THREE.Mesh(
+   new THREE.BoxGeometry(ancho*0.78,alto*0.3,0.06),
+   mat(0x9bcbdc,0.2)
   );
 
-  cabeza.add(centro);
-  flor.add(cabeza);
+  parabrisas.position.set(0,alto*0.87,largo*0.1);
+  vehiculo.add(parabrisas);
 
-  flor.position.set(x, 0, z);
-  scene.add(flor);
+  // Luces
+  for(const lado of [-1,1]){
+   const luz=new THREE.Mesh(
+    new THREE.BoxGeometry(0.28,0.2,0.08),
+    new THREE.MeshBasicMaterial({color:0xfff4c5})
+   );
+   luz.position.set(lado*ancho*0.3,alto*0.4,largo/2+0.045);
+   vehiculo.add(luz);
 
-  floresViento.push({
-    objeto: flor,
-    fase: Math.random() * Math.PI * 2
-  });
-}
-
-for (let i = 0; i < 12; i++) {
-
-  crearFlor(
-    -15 - Math.random() * 10,
-    -75 + Math.random() * 150
-  );
-
-  crearFlor(
-    15 + Math.random() * 10,
-    -75 + Math.random() * 150
-  );
-}
-
- // ==================================
- // PIEDRAS NATURALES DEL TERRENO
- // ==================================
-
-const materialPiedra = new THREE.MeshStandardMaterial({
-  color: 0x77766d,
-  roughness: 1
-});
-
-const geometriaPiedra = new THREE.DodecahedronGeometry(
-  0.45, 0
-);
-
-for (let i = 0; i < 12; i++) {
-
-  const lado = Math.random() < 0.5 ? -1 : 1;
-
-  const piedra = new THREE.Mesh(
-    geometriaPiedra,
-    materialPiedra
-  );
-
-  piedra.position.set(
-    lado * (15 + Math.random() * 12),
-    0.2,
-    -75 + Math.random() * 150
-  );
-
-  piedra.scale.set(
-    1 + Math.random(),
-    0.5 + Math.random() * 0.4,
-    0.8 + Math.random()
-  );
-
-  piedra.rotation.set(
-    Math.random(),
-    Math.random() * Math.PI,
-    Math.random()
-  );
-
-  scene.add(piedra);
-}
-
-
- // ==================================
- // VARIACIONES NATURALES DEL SUELO
- // ==================================
-
-const coloresTerreno = [
-  0x669d50,
-  0x719f55,
-  0x588d48,
-  0x83a85c
-];
-
-const geometriaMancha = new THREE.CircleGeometry(1, 12);
-
-for (let i = 0; i < 45; i++) {
-
-  const lado = Math.random() < 0.5 ? -1 : 1;
-
-  const mancha = new THREE.Mesh(
-    geometriaMancha,
-    new THREE.MeshStandardMaterial({
-      color: coloresTerreno[
-        Math.floor(Math.random() * coloresTerreno.length)
-      ],
-      roughness: 1
-    })
-  );
-
-  mancha.rotation.x = -Math.PI / 2;
-
-  mancha.position.set(
-    lado * (14 + Math.random() * 28),
-    0.025,
-    -85 + Math.random() * 170
-  );
-
-  const tamano = 1.5 + Math.random() * 3;
-
-  mancha.scale.set(
-    tamano,
-    tamano * (0.5 + Math.random() * 0.5),
-    1
-  );
-
-  scene.add(mancha);
-}
-
-
- 
- // ==================================
- // MONTAÑAS DOMINICANAS MEJORADAS
- // ==================================
-
-const montanasDominicanas = [];
-
-const coloresMontanas = [
-  0x496b43,
-  0x587b4a,
-  0x718b58,
-  0x3f6340
-];
-
-const geometriaMontana =
-  new THREE.ConeGeometry(1, 1, 7);
-
-for (let i = 0; i < 18; i++) {
-
-  const montana = new THREE.Mesh(
-    geometriaMontana,
-    new THREE.MeshStandardMaterial({
-      color: coloresMontanas[i % 4],
-      roughness: 1
-    })
-  );
-
-  const lado = i % 2 === 0 ? -1 : 1;
-
-  montana.position.set(
-    lado * (25 + Math.random() * 65),
-    5 + Math.random() * 5,
-    -105 + Math.random() * 210
-  );
-
-  montana.scale.set(
-    18 + Math.random() * 15,
-    25 + Math.random() * 18,
-    16 + Math.random() * 12
-  );
-
-  scene.add(montana);
-  montanasDominicanas.push(montana);
-}
-
-
-
- 
- // ==================================
- // NUBES BLANCAS DOMINICANAS
- // ==================================
-
-const nubesDominicanas = [];
-
-const geometriaNube =
-  new THREE.SphereGeometry(1, 12, 10);
-
-const materialNube =
-  new THREE.MeshBasicMaterial({
-    color: 0xffffff
-  });
-
-for (let i = 0; i < 9; i++) {
-
-  const nube = new THREE.Group();
-
-  for (let j = 0; j < 5; j++) {
-
-    const parte = new THREE.Mesh(
-      geometriaNube,
-      materialNube
-    );
-
-    parte.position.set(
-      (j - 2) * 1.7,
-      Math.random() * 0.6,
-      Math.random() * 0.5
-    );
-
-    parte.scale.set(
-      1.8,
-      0.8,
-      1.1
-    );
-
-    nube.add(parte);
+   const trasera=new THREE.Mesh(
+    new THREE.BoxGeometry(0.25,0.2,0.08),
+    new THREE.MeshBasicMaterial({color:0xff2020})
+   );
+   trasera.position.set(lado*ancho*0.3,alto*0.4,-largo/2-0.045);
+   vehiculo.add(trasera);
   }
 
-  nube.position.set(
-    -65 + i * 16,
-    13 + Math.random() * 4,
-    -55 - Math.random() * 35
+  // Ruedas
+  const ruedas=[];
+
+  for(const lado of [-1,1]){
+   for(const frente of [-1,1]){
+
+    const rueda=new THREE.Mesh(
+     new THREE.CylinderGeometry(0.38,0.38,0.2,12),
+     mat(0x171717)
+    );
+
+    rueda.rotation.z=Math.PI/2;
+    rueda.position.set(
+     lado*(ancho/2+0.03),
+     0.38,
+     frente*largo*0.32
+    );
+
+    vehiculo.add(rueda);
+    ruedas.push(rueda);
+   }
+  }
+
+  vehiculo.userData.ruedas=ruedas;
+
+ }else{
+
+  // Motor
+  const asiento=new THREE.Mesh(
+   new THREE.BoxGeometry(0.65,0.3,0.9),
+   mat(0x242424)
+  );
+  asiento.position.y=0.95;
+  vehiculo.add(asiento);
+
+  const manubrio=new THREE.Mesh(
+   new THREE.BoxGeometry(1,0.08,0.08),
+   mat(0x222222)
+  );
+  manubrio.position.set(0,1.2,0.75);
+  vehiculo.add(manubrio);
+
+  const rueda1=new THREE.Mesh(
+   new THREE.TorusGeometry(0.35,0.09,8,12),
+   mat(0x171717)
   );
 
-  scene.add(nube);
-  nubesDominicanas.push(nube);
+  const rueda2=rueda1.clone();
+
+  rueda1.position.set(0,0.35,0.8);
+  rueda2.position.set(0,0.35,-0.8);
+
+  rueda1.rotation.y=Math.PI/2;
+  rueda2.rotation.y=Math.PI/2;
+
+  vehiculo.add(rueda1,rueda2);
+  vehiculo.userData.ruedas=[rueda1,rueda2];
+
+  const conductor=new THREE.Mesh(
+   new THREE.SphereGeometry(0.28,10,10),
+   mat(0xb97950)
+  );
+  conductor.position.set(0,1.45,-0.1);
+  vehiculo.add(conductor);
+ }
+
+ // Posición y orientación
+ if(eje==='z'){
+  vehiculo.position.set(posición,0.12,-90);
+ }else{
+  vehiculo.position.set(-90,0.12,posición);
+  vehiculo.rotation.y=Math.PI/2;
+ }
+
+ scene.add(vehiculo);
+
+ vehiculos.push({
+  objeto:vehiculo,
+  eje,
+  velocidad,
+  ruedas:vehiculo.userData.ruedas||[]
+ });
 }
 
+// Tráfico en carretera vertical
+crearVehiculo('carro',0xc62828,'z',-2.6,10);
+crearVehiculo('carro',0xf4f0df,'z',2.6,-8);
+crearVehiculo('camioneta',0x245b9a,'z',-2.6,-7);
+crearVehiculo('motor',0xe8b52e,'z',2.6,12);
+crearVehiculo('guagua',0xffffff,'z',-2.6,6);
 
+// Tráfico en carretera horizontal
+crearVehiculo('carro',0x252525,'x',-2.6,9);
+crearVehiculo('camioneta',0x3c8b49,'x',2.6,-8);
+crearVehiculo('motor',0xc62828,'x',-2.6,-11);
+crearVehiculo('guagua',0xe8c52b,'x',2.6,6);
 
- // ==================================
- // TIERRA NATURAL DEL CAMPO
- // ==================================
+// ==================================
+// PERSONAJE
+// ==================================
 
-const coloresTierra = [
-  0x87633e,
-  0x99764d,
-  0x755536,
-  0xa1845b
-];
+const player=new THREE.Group();
 
-const geometriaTierra = new THREE.SphereGeometry(1, 12, 8);
+const piel=mat(0xb97950);
+const camisa=mat(0x2456a1);
+const pantalon=mat(0x303744);
+const zapatos=mat(0x171717);
+const cabello=mat(0x21180f);
 
-for (let i = 0; i < 30; i++) {
-
-  const tierra = new THREE.Mesh(
-    geometriaTierra,
-    new THREE.MeshStandardMaterial({
-      color: coloresTierra[
-        Math.floor(Math.random() * coloresTierra.length)
-      ],
-      roughness: 1
-    })
-  );
-
-  const lado = Math.random() < 0.5 ? -1 : 1;
-
-  tierra.position.set(
-    lado * (14 + Math.random() * 22),
-    0.04,
-    -80 + Math.random() * 160
-  );
-
-  tierra.scale.set(
-    1.5 + Math.random() * 2,
-    0.06,
-    1 + Math.random() * 2
-  );
-
-  scene.add(tierra);
-}
-
-
-
-// PERSONAJE 3D - MUNDO REAL JR
-const player = new THREE.Group();
-
-const piel = new THREE.MeshStandardMaterial({color:0xb97950});
-const camisa = new THREE.MeshStandardMaterial({color:0x2456a1});
-const pantalon = new THREE.MeshStandardMaterial({color:0x303744});
-const zapatos = new THREE.MeshStandardMaterial({color:0x171717});
-const cabello = new THREE.MeshStandardMaterial({color:0x21180f});
-
-function parte(geo, material, x,y,z,padre=player){
- const mesh = new THREE.Mesh(geo,material);
+function parte(geo,material,x,y,z,padre=player){
+ const mesh=new THREE.Mesh(geo,material);
  mesh.position.set(x,y,z);
  mesh.castShadow=true;
- mesh.receiveShadow=true;
  padre.add(mesh);
  return mesh;
 }
 
-// Torso
-const torso = parte(
-  new THREE.BoxGeometry(1.05,1.35,.55),
-  camisa,
-  0,1.75,0
+const torso=parte(
+ new THREE.BoxGeometry(1.05,1.35,0.55),
+ camisa,0,1.75,0
 );
 
-// Cuello
-parte(new THREE.CylinderGeometry(.17,.18,.25,12),piel,0,2.55,0);
-
-// Cabeza
-parte(new THREE.SphereGeometry(.43,24,24),piel,0,2.95,0);
-
-// Cabello
-const cabeza = player.children.find(
-  pieza => pieza.geometry?.type === 'SphereGeometry'
+parte(
+ new THREE.CylinderGeometry(0.17,0.18,0.25,12),
+ piel,0,2.55,0
 );
-const pelo=parte(new THREE.SphereGeometry(.435,20,16),cabello,0,3.12,-.04);
+
+const cabeza=parte(
+ new THREE.SphereGeometry(0.43,20,20),
+ piel,0,2.95,0
+);
+
+const pelo=parte(
+ new THREE.SphereGeometry(0.435,16,12),
+ cabello,0,3.12,-0.04
+);
 pelo.scale.set(1,0.65,1);
 
-// Brazos articulados
-const arms=[];
-for(let i=0;i<2;i++){
- const pivot=new THREE.Group();
- pivot.position.set(i===0?-.65:.65,2.25,0);
- player.add(pivot);
+// Brazos
+const brazos=[];
 
- parte(new THREE.CapsuleGeometry(.17,.55,4,8),camisa,0,-.38,0,pivot);
- parte(new THREE.CapsuleGeometry(.13,.48,4,8),piel,0,-.91,0,pivot);
- arms.push(pivot);
+for(let i=0;i<2;i++){
+ const pivote=new THREE.Group();
+ pivote.position.set(i===0?-0.65:0.65,2.25,0);
+ player.add(pivote);
+
+ parte(
+  new THREE.CapsuleGeometry(0.17,0.55,4,8),
+  camisa,0,-0.38,0,pivote
+ );
+
+ parte(
+  new THREE.CapsuleGeometry(0.13,0.48,4,8),
+  piel,0,-0.91,0,pivote
+ );
+
+ brazos.push(pivote);
 }
 
-// Piernas articuladas
-const legs=[];
-for(let i=0;i<2;i++){
- const pivot=new THREE.Group();
- pivot.position.set(i===0?-.28:.28,1.05,0);
- player.add(pivot);
+// Piernas
+const piernas=[];
 
- parte(new THREE.CapsuleGeometry(.22,.55,4,8),pantalon,0,-.32,0,pivot);
- parte(new THREE.BoxGeometry(.38,.18,.65),zapatos,0,-.88,.12,pivot);
- legs.push(pivot);
+for(let i=0;i<2;i++){
+ const pivote=new THREE.Group();
+ pivote.position.set(i===0?-0.28:0.28,1.05,0);
+ player.add(pivote);
+
+ parte(
+  new THREE.CapsuleGeometry(0.22,0.55,4,8),
+  pantalon,0,-0.32,0,pivote
+ );
+
+ parte(
+  new THREE.BoxGeometry(0.38,0.18,0.65),
+  zapatos,0,-0.88,0.12,pivote
+ );
+
+ piernas.push(pivote);
 }
 
 scene.add(player);
-player.position.set(0,0,10);
+player.position.set(0,0,20);
 
+// ==================================
+// CONTROLES
+// ==================================
 
-// Controles
-const keys={up:false,down:false,left:false,right:false};
+const keys={
+ up:false,
+ down:false,
+ left:false,
+ right:false
+};
 
-let corriendo = false;
-let saltando = false;
-let velocidadSalto = 0;
-let alturaSalto = 0;
+let corriendo=false;
+let saltando=false;
+let velocidadSalto=0;
+let alturaSalto=0;
 
-const runButton = document.getElementById('runButton');
+const runButton=document.getElementById('runButton');
 
-runButton.addEventListener('pointerdown', e => {
-  e.preventDefault();
-  corriendo = true;
+runButton.addEventListener('pointerdown',e=>{
+ e.preventDefault();
+ corriendo=true;
 });
 
-['pointerup','pointercancel','lostpointercapture'].forEach(evento => {
-  runButton.addEventListener(evento, () => {
-    corriendo = false;
-  });
+['pointerup','pointercancel','lostpointercapture'].forEach(evento=>{
+ runButton.addEventListener(evento,()=>{
+  corriendo=false;
+ });
 });
 
-document.getElementById('jumpButton').addEventListener('pointerdown', e => {
-  e.preventDefault();
-  if (!saltando) {
-    saltando = true;
-    velocidadSalto = 7;
-  }
+document.getElementById('jumpButton').addEventListener('pointerdown',e=>{
+ e.preventDefault();
+
+ if(!saltando){
+  saltando=true;
+  velocidadSalto=7;
+ }
 });
 
+// Flechas táctiles
 document.querySelectorAll('[data-dir]').forEach(button=>{
+
  const dir=button.dataset.dir;
+
  button.addEventListener('pointerdown',e=>{
   e.preventDefault();
   keys[dir]=true;
   button.setPointerCapture(e.pointerId);
  });
- const stop=()=>{
-  keys[dir]=false;
- };
+
+ const stop=()=>keys[dir]=false;
+
  button.addEventListener('pointerup',stop);
  button.addEventListener('pointercancel',stop);
  button.addEventListener('lostpointercapture',stop);
 });
 
+// Teclado
+const mapaTeclas={
+ ArrowUp:'up',w:'up',
+ ArrowDown:'down',s:'down',
+ ArrowLeft:'left',a:'left',
+ ArrowRight:'right',d:'right'
+};
+
 addEventListener('keydown',e=>{
- const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',
- ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};
- if(map[e.key]) keys[map[e.key]]=true;
-});
-addEventListener('keyup',e=>{
- const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',
- ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};
- if(map[e.key]) keys[map[e.key]]=false;
+ if(mapaTeclas[e.key])keys[mapaTeclas[e.key]]=true;
 });
 
-// Cámara y movimiento
+addEventListener('keyup',e=>{
+ if(mapaTeclas[e.key])keys[mapaTeclas[e.key]]=false;
+});
+
+// ==================================
+// SISTEMA DE MOVIMIENTO REPARADO
+// ==================================
+
 const clock=new THREE.Clock();
 
-// CONTROL DE ACELERACIÓN Y FRENADO
-const velocidadActual = new THREE.Vector3();
-const aceleracion = 35;
-const frenado = 45;
+const velocidadActual=new THREE.Vector3();
+const direction=new THREE.Vector3();
 
-const cameraOffset = new THREE.Vector3(0, 5, 9);
-const cameraTarget = new THREE.Vector3();
-const ejeVertical = new THREE.Vector3();
-ejeVertical.set(0,1,0);
+const aceleracion=35;
+const frenado=45;
 
 let walking=false;
 
+const ejeVertical=new THREE.Vector3(0,1,0);
+const cameraOffset=new THREE.Vector3();
+const cameraTarget=new THREE.Vector3();
+
+// ==================================
+// ANIMACIÓN
+// ==================================
+
 function animate(){
+
  requestAnimationFrame(animate);
+
  const delta=Math.min(clock.getDelta(),0.05);
+ const tiempo=performance.now()*0.001;
 
- // VIENTO NATURAL EN LAS PALMERAS
- const tiempoViento = performance.now() * 0.001;
+ // VIENTO EN PALMERAS Y PLANTAS
+ hojasViento.forEach(d=>{
+  d.hoja.rotation.z=d.baseZ+
+   Math.sin(tiempo+d.fase)*0.09;
 
- hojasViento.forEach(dato => {
-  dato.hoja.rotation.z =
-    dato.baseZ + Math.sin(tiempoViento + dato.fase) * 0.09;
-
-  dato.hoja.rotation.x =
-    dato.baseX + Math.cos(tiempoViento + dato.fase) * 0.06;
+  d.hoja.rotation.x=d.baseX+
+   Math.cos(tiempo+d.fase)*0.06;
  });
 
-// VIENTO NATURAL EN LOS ARBUSTOS
+ arbustosViento.forEach(d=>{
+  d.objeto.rotation.z=
+   Math.sin(tiempo*0.8+d.fase)*0.025;
 
-arbustosViento.forEach(dato => {
+  d.objeto.rotation.x=
+   Math.cos(tiempo*0.8+d.fase)*0.025;
+ });
 
-  dato.objeto.rotation.z =
-    Math.sin(tiempoViento*0.8 + dato.fase)*0.025;
+ copasArbolesViento.forEach(d=>{
+  d.copa.rotation.z=
+   Math.sin(tiempo*0.5+d.fase)*0.035;
 
-  dato.objeto.rotation.x =
-    Math.cos(tiempoViento*0.8 + dato.fase)*0.025;
+  d.copa.rotation.x=
+   Math.cos(tiempo*0.5+d.fase)*0.025;
+ });
 
-});
+ hierbaViento.forEach(d=>{
+  d.objeto.rotation.z=
+   Math.sin(tiempo*1.2+d.fase)*0.07;
+ });
 
+ floresViento.forEach(d=>{
+  d.objeto.rotation.z=
+   Math.sin(tiempo*0.8+d.fase)*0.045;
+ });
 
- // VIENTO EN LAS COPAS DE LOS ÁRBOLES
+ // NUBES
+ nubes.forEach(nube=>{
+  nube.position.x+=delta*0.6;
 
-copasArbolesViento.forEach(dato => {
+  if(nube.position.x>120){
+   nube.position.x=-120;
+  }
+ });
 
-  dato.copa.rotation.z =
-    Math.sin(tiempoViento * 0.5 + dato.fase) * 0.035;
+ // PÁJAROS
+ pajaros.forEach(d=>{
+  d.objeto.position.x+=d.velocidad*delta;
+  d.ala1.rotation.z=Math.sin(tiempo*8+d.fase)*0.5;
+  d.ala2.rotation.z=-Math.sin(tiempo*8+d.fase)*0.5;
 
-  dato.copa.rotation.x =
-    Math.cos(tiempoViento * 0.5 + dato.fase) * 0.025;
-
-});
+  if(d.objeto.position.x>110){
+   d.objeto.position.x=-110;
+  }
+ });
 
  // ==================================
- // MOVIMIENTO DE HIERBA Y FLORES
+ // MOVIMIENTO DE LOS VEHÍCULOS
  // ==================================
 
-vegetacionViento.forEach(dato => {
+ vehiculos.forEach(v=>{
 
-  dato.objeto.rotation.z =
-    Math.sin(tiempoViento * 1.2 + dato.fase) * 0.07;
+  if(v.eje==='z'){
+   v.objeto.position.z+=v.velocidad*delta;
 
-});
+   if(v.objeto.position.z>100){
+    v.objeto.position.z=-100;
+   }
 
-floresViento.forEach(dato => {
+   if(v.objeto.position.z< -100){
+    v.objeto.position.z=100;
+   }
 
-  dato.objeto.rotation.z =
-    Math.sin(tiempoViento * 0.8 + dato.fase) * 0.045;
+  }else{
+   v.objeto.position.x+=v.velocidad*delta;
 
-});
- 
- // MOVIMIENTO NATURAL DE LAS NUBES
+   if(v.objeto.position.x>100){
+    v.objeto.position.x=-100;
+   }
 
-nubesDominicanas.forEach(nube => {
-
-  nube.position.x += delta * 0.45;
-
-  if (nube.position.x > 100) {
-    nube.position.x = -100;
+   if(v.objeto.position.x< -100){
+    v.objeto.position.x=100;
+   }
   }
 
-});
+  v.ruedas.forEach(rueda=>{
+   rueda.rotation.x+=v.velocidad*delta*1.5;
+  });
+ });
 
+ // ==================================
+ // DIRECCIÓN Y MOVIMIENTO DEL JUGADOR
+ // ==================================
 
- // MOVIMIENTO SUAVE DEL PERSONAJE
- if (walking) {
+ direction.set(
+  (keys.right?1:0)-(keys.left?1:0),
+  0,
+  (keys.down?1:0)-(keys.up?1:0)
+ );
+
+ walking=direction.lengthSq()>0;
+
+ if(walking){
+
   direction.normalize();
 
-  const velocidadObjetivo = corriendo ? 15 : 8;
+  const velocidadObjetivo=corriendo?15:8;
 
   velocidadActual.lerp(
-    direction.clone().multiplyScalar(velocidadObjetivo),
-    Math.min(1, aceleracion * delta)
+   direction.clone().multiplyScalar(velocidadObjetivo),
+   Math.min(1,aceleracion*delta)
   );
 
-  // GIRO SUAVE DEL PERSONAJE
-  const anguloObjetivo = Math.atan2(direction.x, direction.z);
+  const angulo=Math.atan2(direction.x,direction.z);
 
-  let diferencia = anguloObjetivo - player.rotation.y;
+  let diferencia=angulo-player.rotation.y;
 
-  diferencia = Math.atan2(
-    Math.sin(diferencia),
-    Math.cos(diferencia)
+  diferencia=Math.atan2(
+   Math.sin(diferencia),
+   Math.cos(diferencia)
   );
 
-  player.rotation.y += diferencia * Math.min(1, 12 * delta);
+  player.rotation.y+=diferencia*Math.min(1,12*delta);
 
- } else {
+ }else{
+
   velocidadActual.lerp(
-    new THREE.Vector3(0, 0, 0),
-    Math.min(1, frenado * delta)
+   new THREE.Vector3(0,0,0),
+   Math.min(1,frenado*delta)
   );
  }
 
- player.position.x += velocidadActual.x * delta;
- player.position.z += velocidadActual.z * delta;
+ player.position.x+=velocidadActual.x*delta;
+ player.position.z+=velocidadActual.z*delta;
 
- // SISTEMA DE SALTO
- if (saltando) {
-  alturaSalto += velocidadSalto * delta;
-  velocidadSalto -= 18 * delta;
+ // SALTO
+ if(saltando){
 
-  if (alturaSalto <= 0) {
-    alturaSalto = 0;
-    velocidadSalto = 0;
-    saltando = false;
+  alturaSalto+=velocidadSalto*delta;
+  velocidadSalto-=18*delta;
+
+  if(alturaSalto<=0){
+   alturaSalto=0;
+   velocidadSalto=0;
+   saltando=false;
   }
  }
 
- // MOVIMIENTO NATURAL DEL CUERPO AL CAMINAR
- const reboteCuerpo = walking
-  ? Math.abs(Math.sin(performance.now() *
-      (corriendo ? 0.018 : 0.009))) *
-      (corriendo ? 0.07 : 0.035)
-  : 0;
+ // REBOTE DEL CUERPO
+ const movimiento=walking?
+  Math.sin(performance.now()*(corriendo?0.018:0.009)):
+  0;
 
- player.position.y = alturaSalto + reboteCuerpo;
+ const rebote=walking?
+  Math.abs(movimiento)*(corriendo?0.07:0.035):
+  0;
 
- // RESPIRACIÓN NATURAL DEL PERSONAJE
- const respiracion = Math.sin(performance.now() * 0.0025);
+ player.position.y=alturaSalto+rebote;
 
- if (!walking && !saltando) {
-  torso.scale.y = 1 + respiracion * 0.012;
-  torso.position.y = 1.75 + respiracion * 0.015;
- } else {
-  torso.scale.y = 1;
-  torso.position.y = 1.75;
+ // RESPIRACIÓN
+ const respiracion=Math.sin(tiempo*2.5);
+
+ if(!walking&&!saltando){
+  torso.scale.y=1+respiracion*0.012;
+  torso.position.y=1.75+respiracion*0.015;
+ }else{
+  torso.scale.y=1;
+  torso.position.y=1.75;
  }
 
- const movimiento = walking
-  ? Math.sin(performance.now() * (corriendo ? 0.018 : 0.009)) * (corriendo ? 0.9 : 0.5)
-  : 0;
+ // CABEZA
+ cabeza.rotation.z=walking?
+  Math.sin(tiempo*3)*(corriendo?0.035:0.02):
+  Math.sin(tiempo)*0.008;
 
- // MOVIMIENTO NATURAL DE LA CABEZA
- const tiempoCabeza = performance.now() * 0.003;
+ // POSTURA
+ torso.rotation.x=walking?(corriendo?0.12:0.04):0;
 
- if (walking) {
-  cabeza.rotation.z =
-    Math.sin(tiempoCabeza) * (corriendo ? 0.035 : 0.02);
- } else {
-  cabeza.rotation.z = Math.sin(tiempoCabeza * 0.5) * 0.008;
- }
+ // BRAZOS
+ brazos.forEach((brazo,i)=>{
+  brazo.rotation.x=saltando?
+   -1.2:
+   walking?(i===0?-movimiento:movimiento):0;
+ });
 
- // POSTURA NATURAL DEL CUERPO
- if (walking && corriendo) {
-  torso.rotation.x = 0.12;
- } else if (walking) {
-  torso.rotation.x = 0.04;
- } else {
-  torso.rotation.x = 0;
- }
+ // PIERNAS
+ piernas.forEach((pierna,i)=>{
 
- // ANIMACIÓN DE LOS BRAZOS
- arms.forEach((arm, i) => {
-  if (saltando) {
-    arm.rotation.x = -1.2;
-  } else {
-    arm.rotation.x = walking
-      ? (i === 0 ? -movimiento : movimiento)
-      : 0;
+  if(saltando){
+   pierna.rotation.x=0.35;
+   pierna.position.y=1.05;
+
+  }else if(walking){
+
+   const fase=tiempo*(corriendo?18:9)+i*Math.PI;
+   const paso=Math.sin(fase);
+
+   pierna.rotation.x=paso*(corriendo?0.9:0.5);
+   pierna.position.y=1.05+Math.max(0,paso)*0.12;
+
+  }else{
+   pierna.rotation.x=0;
+   pierna.position.y=1.05;
   }
  });
 
- // PISADA NATURAL DEL PERSONAJE
- legs.forEach((leg, i) => {
+ // ==================================
+ // CÁMARA
+ // ==================================
 
-  if (saltando) {
-    leg.rotation.x = 0.35;
-    leg.position.y = 1.05;
-
-  } else if (walking) {
-
-    const fase = performance.now() *
-      (corriendo ? 0.018 : 0.009) + i * Math.PI;
-
-    const paso = Math.sin(fase);
-
-    leg.rotation.x = paso * (corriendo ? 0.9 : 0.5);
-
-    // Levantar ligeramente el pie
-    leg.position.y = 1.05 + Math.max(0, paso) * 0.12;
-
-  } else {
-
-    leg.rotation.x = 0;
-    leg.position.y = 1.05;
-  }
- });
-
- // CÁMARA QUE SIGUE AL PERSONAJE
- cameraOffset
-  .set(0, 5, -9)
-  .applyAxisAngle(ejeVertical, player.rotation.y);
+ cameraOffset.set(0,5,-9);
+ cameraOffset.applyAxisAngle(ejeVertical,player.rotation.y);
 
  cameraTarget.copy(player.position).add(cameraOffset);
 
- camera.position.lerp(cameraTarget, 0.08);
+ camera.position.lerp(cameraTarget,Math.min(1,5*delta));
 
  camera.lookAt(
   player.position.x,
-  player.position.y + 1.5,
+  player.position.y+1.5,
   player.position.z
  );
 
@@ -1098,6 +1337,10 @@ nubesDominicanas.forEach(nube => {
 }
 
 animate();
+
+// ==================================
+// AJUSTE DE PANTALLA
+// ==================================
 
 addEventListener('resize',()=>{
  camera.aspect=innerWidth/innerHeight;
